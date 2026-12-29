@@ -5,7 +5,7 @@
 import { swapTable } from '../list-swap';
 
 // Shape of upload.php?mode=list as WordPress renders it.
-function page( rows, displaying ) {
+function page( rows, displaying, folder = '' ) {
 	const tablenav = ( which ) => `
 		<div class="tablenav ${ which }">
 			<div class="alignleft actions bulkactions"></div>
@@ -14,9 +14,10 @@ function page( rows, displaying ) {
 
 	return `
 		<form id="posts-filter">
+			<input type="hidden" name="_wp_http_referer" value="/upload.php?mode=list${ folder }">
 			${ tablenav( 'top' ) }
 			<table class="wp-list-table widefat">
-				<thead><tr><td class="check-column"><input type="checkbox" id="cb-select-all-1"></td></tr></thead>
+				<thead><tr><td class="check-column"><input type="checkbox" id="cb-select-all-1"></td><th><a href="/upload.php?orderby=title${ folder }">File</a></th></tr></thead>
 				<tbody id="the-list">${ rows
 					.map(
 						( id ) =>
@@ -57,6 +58,23 @@ describe( 'swapTable', () => {
 		expect( form.querySelector( '#cb-select-all-1' ).checked ).toBe(
 			false
 		);
+	} );
+
+	it( 'moves sort links and the bulk action referer to the new folder', () => {
+		const form = document.getElementById( 'posts-filter' );
+		const next = new window.DOMParser().parseFromString(
+			page( [ 7 ], '1 item', '&imd_folder=5' ),
+			'text/html'
+		);
+
+		swapTable( form, next );
+
+		expect( form.querySelector( 'thead a' ).getAttribute( 'href' ) ).toBe(
+			'/upload.php?orderby=title&imd_folder=5'
+		);
+		expect(
+			form.querySelector( 'input[name="_wp_http_referer"]' ).value
+		).toBe( '/upload.php?mode=list&imd_folder=5' );
 	} );
 
 	it( 'reports a page without a list instead of throwing', () => {

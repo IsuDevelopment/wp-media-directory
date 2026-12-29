@@ -343,20 +343,21 @@ let noticeId = 0;
 /**
  * Show a snackbar.
  *
- * @param {string}  content    Message.
- * @param {boolean} [withUndo] Show an Undo button.
+ * @param {string} content Message.
+ * @param {Object} [entry] Undo entry the message is about; adds an Undo button.
  */
-export function notify( content, withUndo = false ) {
+export function notify( content, entry = null ) {
 	const id = `imd-${ ++noticeId }`;
 	const notice = { id, content };
 
-	if ( withUndo ) {
+	if ( entry ) {
+		entry.notice = id;
 		notice.actions = [
 			{
 				label: __( 'Undo', 'isudev-media-directory' ),
 				onClick: () => {
 					dismiss( id );
-					undo();
+					undo( entry );
 				},
 			},
 		];
@@ -390,12 +391,37 @@ function eachView( method, ...args ) {
  * Server actions.
  * ------------------------------------------------------------------------- */
 
+// Every answer carries the tree as it was when the server made it. Answers to
+// overlapping requests can arrive in any order, so the last one to arrive may
+// be the older tree; ask once more when they are all in.
+let writes = 0;
+let writeCount = 0;
+let overlapped = false;
+
 function request( path, options = {} ) {
-	return apiFetch( {
+	const isWrite = options.method !== 'GET';
+	const settle = () => {
+		if ( isWrite && --writes === 0 && overlapped ) {
+			overlapped = false;
+			refresh();
+		}
+	};
+
+	if ( isWrite ) {
+		writeCount++;
+		overlapped = overlapped || writes > 0;
+		writes++;
+	}
+
+	const result = apiFetch( {
 		path: `/${ config.namespace }${ path }`,
 		method: 'POST',
 		...options,
 	} );
+
+	result.then( settle, settle );
+
+	return result;
 }
 
 function fail( error ) {
@@ -417,8 +443,18 @@ let refreshTimer = null;
 export function refresh() {
 	window.clearTimeout( refreshTimer );
 	refreshTimer = window.setTimeout( () => {
-		request( '/folders', { method: 'GET' } ).then( ( tree ) =>
-			setState( { tree } )
+		const before = writeCount;
+
+		request( '/folders', { method: 'GET' } ).then(
+			( tree ) => {
+				if ( before === writeCount && writes === 0 ) {
+					setState( { tree } );
+				} else {
+					// Something was saved meanwhile; this tree may predate it.
+					refresh();
+				}
+			},
+			() => {}
 		);
 	}, 400 );
 }
@@ -445,34 +481,58 @@ export function setPref( key, value ) {
 	request( '/preferences', { data: { [ key ]: value } } ).catch( () => {} );
 }
 
+/**
+ * Remember how to revert a change.
+ *
+ * @param {Object}   entry
+ * @param {string}   entry.undone Message once reverted.
+ * @param {Function} entry.revert Reverts it; returns a promise.
+ * @return {Object} The entry, for `notify()`.
+ */
 function pushUndo( entry ) {
 	undoStack.push( entry );
 
 	if ( undoStack.length > 50 ) {
 		undoStack.shift();
 	}
+
+	return entry;
 }
 
 export function canUndo() {
 	return undoStack.length > 0;
 }
 
+let undoing = Promise.resolve();
+
 /**
- * Revert the last change.
+ * Revert a change: the last one, or the one a snackbar is about.
  *
+ * One at a time, in the order asked: quick Ctrl+Z presses sent in parallel
+ * could reach the server the other way round.
+ *
+ * @param {Object} [entry] Undo entry.
  * @return {Promise} Resolves when reverted.
  */
-export function undo() {
-	const entry = undoStack.pop();
+export function undo( entry = undoStack[ undoStack.length - 1 ] ) {
+	const position = undoStack.indexOf( entry );
 
-	if ( ! entry ) {
+	if ( position === -1 ) {
 		return Promise.resolve();
 	}
 
-	return entry
-		.revert()
-		.then( () => notify( entry.undone ) )
-		.catch( fail );
+	undoStack.splice( position, 1 );
+	dismiss( entry.notice );
+
+	undoing = undoing.then( () =>
+		entry
+			.revert()
+			.then( () => notify( entry.undone ) )
+			.catch( fail )
+			.catch( () => {} )
+	);
+
+	return undoing;
 }
 
 export function createFolder( name, parent = 0 ) {
@@ -593,6 +653,21 @@ export function moveFolder( id, parent ) {
 
 			const target = getFolder( parent );
 
+			const entry = pushUndo( {
+				undone: sprintf(
+					/* translators: %s: folder name. */
+					__( 'Moved “%s” back.', 'isudev-media-directory' ),
+					folder.name
+				),
+				revert: () =>
+					request( `/folders/${ id }`, {
+						data: { parent: previous.parent },
+					} ).then( ( response ) => {
+						setState( { tree: response.tree } );
+						eachView( 'onTreeMoved' );
+					} ),
+			} );
+
 			notify(
 				target
 					? sprintf(
@@ -612,23 +687,8 @@ export function moveFolder( id, parent ) {
 							),
 							folder.name
 					  ),
-				true
+				entry
 			);
-
-			pushUndo( {
-				undone: sprintf(
-					/* translators: %s: folder name. */
-					__( 'Moved “%s” back.', 'isudev-media-directory' ),
-					folder.name
-				),
-				revert: () =>
-					request( `/folders/${ id }`, {
-						data: { parent: previous.parent },
-					} ).then( ( response ) => {
-						setState( { tree: response.tree } );
-						eachView( 'onTreeMoved' );
-					} ),
-			} );
 		} )
 		.catch( fail );
 }
@@ -659,8 +719,21 @@ export function deleteFolder( id, { files = 'move', target = -1 } = {} ) {
 	} )
 		.then( ( response ) => {
 			const { snapshot, previous, moved, deleted, tree } = response;
+			const current = {};
+
+			Object.entries( previous || {} ).forEach( ( [ file, list ] ) => {
+				const kept = list
+					.map( Number )
+					.filter( ( item ) => ! ids.includes( item ) );
+				current[ file ] = [
+					...new Set(
+						response.target ? [ ...kept, response.target ] : kept
+					),
+				];
+			} );
+
 			setState( { tree } );
-			eachView( 'onFoldersRemoved', ids );
+			eachView( 'onFoldersRemoved', ids, current );
 
 			if ( deleted.length ) {
 				eachView( 'onFilesDeleted', deleted );
@@ -716,9 +789,7 @@ export function deleteFolder( id, { files = 'move', target = -1 } = {} ) {
 				);
 			}
 
-			notify( message, true );
-
-			pushUndo( {
+			const entry = pushUndo( {
 				undone: sprintf(
 					/* translators: %s: folder name. */
 					__( 'Restored folder “%s”.', 'isudev-media-directory' ),
@@ -743,6 +814,8 @@ export function deleteFolder( id, { files = 'move', target = -1 } = {} ) {
 							}
 						} ),
 			} );
+
+			notify( message, entry );
 		} )
 		.catch( fail );
 }
@@ -773,7 +846,35 @@ export function fileItems( { ids, folder, mode = 'move', from = ALL } ) {
 			setState( { tree } );
 			eachView( 'onFiled', current );
 
-			const count = ids.length;
+			// The server leaves out files this user may not edit.
+			const skipped = ids.length - Object.keys( current ).length;
+
+			if ( skipped > 0 ) {
+				notify(
+					sprintf(
+						/* translators: %d: number of files. */
+						_n(
+							'%d file stayed where it was: you are not allowed to edit it.',
+							'%d files stayed where they were: you are not allowed to edit them.',
+							skipped,
+							'isudev-media-directory'
+						),
+						skipped
+					)
+				);
+			}
+
+			const count = Object.keys( current ).filter(
+				( id ) =>
+					String( [ ...current[ id ] ].sort() ) !==
+					String( [ ...previous[ id ] ].sort() )
+			).length;
+
+			// Dropped where they already were: nothing to report or undo.
+			if ( ! count ) {
+				return current;
+			}
+
 			let message;
 
 			if ( mode === 'remove' ) {
@@ -813,9 +914,7 @@ export function fileItems( { ids, folder, mode = 'move', from = ALL } ) {
 				);
 			}
 
-			notify( message, true );
-
-			pushUndo( {
+			const entry = pushUndo( {
 				undone: sprintf(
 					/* translators: %d: number of files. */
 					_n(
@@ -834,6 +933,8 @@ export function fileItems( { ids, folder, mode = 'move', from = ALL } ) {
 						}
 					),
 			} );
+
+			notify( message, entry );
 
 			return current;
 		} )

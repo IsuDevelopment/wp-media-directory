@@ -229,6 +229,8 @@ npm run i18n:build         # .mo, .l10n.php, JS .json
 npm run test:i18n
 ```
 
+- `i18n:build` needs `wp-cli/i18n-command` 2.6 or older (WP-CLI 2.x): from 2.7
+  `make-json --no-purge` is gone and `make-mo` leaves the JS strings out.
 - English source with typographic quotes `“…”`; placeholders get a
   `/* translators: */` comment on the line above.
 - Languages: `pl_PL`, `de_DE`, `nb_NO`. Every new or fuzzy entry is

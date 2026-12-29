@@ -23,6 +23,12 @@ const MANAGE   = 'imd_manage_folders';
 const DELETE   = 'imd_delete_folders';
 
 /**
+ * Every capability, without the labels: `user_has_cap` can run before `init`,
+ * where translating the labels in actions() triggers a "too early" notice.
+ */
+const CAPS = array( VIEW, ORGANIZE, MANAGE, DELETE );
+
+/**
  * Hook the capability filter.
  *
  * @return void
@@ -140,7 +146,7 @@ function sanitize( $value ): array {
 	foreach ( array_keys( roles() ) as $role ) {
 		$row = array();
 
-		foreach ( array_keys( actions() ) as $action ) {
+		foreach ( CAPS as $action ) {
 			$row[ $action ] = ! empty( $value[ $role ][ $action ] );
 		}
 
@@ -164,7 +170,7 @@ function sanitize( $value ): array {
  * @return array<string, bool>
  */
 function grant( array $allcaps, array $caps, array $args, $user ): array {
-	$ours = array_intersect( $caps, array_keys( actions() ) );
+	$ours = array_intersect( $caps, CAPS );
 
 	if ( ! $ours || empty( $allcaps['upload_files'] ) || ! $user instanceof \WP_User ) {
 		return $allcaps;

@@ -1,10 +1,13 @@
 /**
- * Swap the list table's rows and pagination from a fetched copy of the page.
+ * Swap the list table's rows, pagination and sort links from a fetched copy of the page.
  *
  * Pure DOM, no WordPress imports, so it is unit-tested (src/test/list-swap.test.js).
  * Only standard CSS selectors here: jQuery's `:checkbox` throws in
  * querySelectorAll, which once turned every folder switch into a full reload.
  */
+
+const SORT_LINKS = '#posts-filter thead th a, #posts-filter tfoot th a';
+const REFERER = 'input[name="_wp_http_referer"]';
 
 /**
  * Swap rows and pagination from a freshly fetched copy of the page.
@@ -37,6 +40,25 @@ export function swapTable( form, next ) {
 			element.remove();
 		}
 	} );
+
+	// Sort links are built from the page URL, so they hold the open folder.
+	const nextLinks = next.querySelectorAll( SORT_LINKS );
+
+	form.querySelectorAll( SORT_LINKS ).forEach( ( link, index ) => {
+		const href = nextLinks[ index ]?.getAttribute( 'href' );
+
+		if ( href ) {
+			link.setAttribute( 'href', href );
+		}
+	} );
+
+	// Where core returns to after a bulk action.
+	const referer = next.querySelector( `#posts-filter ${ REFERER }` );
+	const ownReferer = form.querySelector( REFERER );
+
+	if ( referer && ownReferer ) {
+		ownReferer.value = referer.getAttribute( 'value' );
+	}
 
 	form.querySelectorAll(
 		'thead .check-column input[type="checkbox"], tfoot .check-column input[type="checkbox"]'

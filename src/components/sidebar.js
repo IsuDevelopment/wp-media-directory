@@ -81,9 +81,17 @@ function Count( { value, title } ) {
 }
 
 // A fixed entry: All files / Unfiled.
-function SpecialRow( { icon, label, count, selected, onSelect, folderDrop } ) {
+function SpecialRow( {
+	icon,
+	label,
+	count,
+	selected,
+	onSelect,
+	fileDrop = null,
+	folderDrop,
+} ) {
 	const [ isOver, dropProps ] = useDropTarget( {
-		folder: null,
+		folder: fileDrop,
 		folderDrop,
 	} );
 
@@ -154,6 +162,20 @@ function FolderRow( {
 	const [ menuAnchor, setMenuAnchor ] = useState( null );
 	const [ coloring, setColoring ] = useState( false );
 	const rowRef = useRef();
+
+	// Naming by keyboard: put focus back on the row, or the arrows stop working.
+	const isEditing = editing === folder.id;
+	const wasEditing = useRef( false );
+
+	useEffect( () => {
+		const { activeElement, body } = rowRef.current.ownerDocument;
+
+		if ( wasEditing.current && ! isEditing && activeElement === body ) {
+			rowRef.current.querySelector( '.imd-row__main' )?.focus();
+		}
+
+		wasEditing.current = isEditing;
+	}, [ isEditing ] );
 
 	function openContextMenu( event ) {
 		event.preventDefault();
@@ -256,7 +278,7 @@ function FolderRow( {
 					<span className="imd-row__toggle-spacer" />
 				) }
 
-				{ editing === folder.id ? (
+				{ isEditing ? (
 					<div className="imd-row__main is-editing">
 						<span className="imd-row__icon">
 							<FolderIcon color={ folder.color } />
@@ -723,6 +745,7 @@ export default function Sidebar( { view } ) {
 					count={ tree.unassigned }
 					selected={ current === UNASSIGNED }
 					onSelect={ () => view.setFolder( UNASSIGNED ) }
+					fileDrop={ 0 }
 					folderDrop={ null }
 				/>
 

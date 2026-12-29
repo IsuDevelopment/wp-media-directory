@@ -125,6 +125,22 @@ function clean_color( $value ): string {
 }
 
 /**
+ * A folder name as plain text, at most 200 characters.
+ *
+ * Not `sanitize_text_field()`: it turns "A < B" into "A &lt; B" and drops
+ * "%de" from "50%de". Names are escaped where they are printed.
+ *
+ * @param mixed $name Raw name.
+ * @return string
+ */
+function clean_name( $name ): string {
+	$name = wp_check_invalid_utf8( (string) $name );
+	$name = (string) preg_replace( '/[\s\x00-\x1f\x7f]+/u', ' ', $name );
+
+	return trim( mb_substr( trim( $name ), 0, 200 ) );
+}
+
+/**
  * Create a folder.
  *
  * @param string $name      Folder name.
@@ -239,7 +255,10 @@ function delete( int $id ): array {
 function restore( array $snapshot ): void {
 	global $wpdb;
 
-	foreach ( (array) ( $snapshot['folders'] ?? array() ) as $row ) {
+	$folders = array_filter( (array) ( $snapshot['folders'] ?? array() ), 'is_array' );
+	$own     = array_map( 'intval', array_column( $folders, 'id' ) );
+
+	foreach ( $folders as $row ) {
 		$id     = (int) ( $row['id'] ?? 0 );
 		$parent = (int) ( $row['parent_id'] ?? 0 );
 
@@ -247,12 +266,17 @@ function restore( array $snapshot ): void {
 			continue;
 		}
 
+		// Its parent was deleted in the meantime: an orphan would never show in the tree.
+		if ( $parent && ! exists( $parent ) && ! in_array( $parent, $own, true ) ) {
+			$parent = 0;
+		}
+
 		$wpdb->insert(
 			Schema\folders_table(),
 			array(
 				'id'         => $id,
 				'parent_id'  => $parent,
-				'name'       => sanitize_text_field( (string) ( $row['name'] ?? '' ) ),
+				'name'       => clean_name( $row['name'] ?? '' ),
 				'color'      => clean_color( $row['color'] ?? '' ),
 				'import_ref' => sanitize_text_field( (string) ( $row['import_ref'] ?? '' ) ),
 				'created_at' => current_time( 'mysql', true ),

@@ -109,7 +109,8 @@ function enqueue(): void {
 				'settings'   => current_user_can( 'manage_options' ) ? admin_url( 'upload.php?page=' . Settings\PAGE ) : '',
 				'libraryUrl' => admin_url( 'upload.php' ),
 				'download'   => Download\available() ? Download\base_url() : '',
-			)
+			),
+			JSON_HEX_TAG // A folder name may hold "<!--<script>".
 		) . ';',
 		'before'
 	);
@@ -131,14 +132,16 @@ function attachment_json( array $response, WP_Post $attachment ): array {
 /**
  * File a fresh upload in the folder it was dropped into.
  *
- * The folder is stamped on each file when it is queued (see uploader.js),
+ * Reached by async-upload.php and, from WordPress 7.2, by `POST /wp/v2/media`,
+ * which gets the same multipart field.
+ * The folder is stamped on each file when it is queued (see upload-stamp.js),
  * so switching folders while a batch uploads cannot misfile it.
  *
  * @param int $attachment_id New attachment.
  * @return void
  */
 function file_upload( int $attachment_id ): void {
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- async-upload.php verified its own nonce.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The endpoint verified its own nonce.
 	$folder = isset( $_POST[ Query\FOLDER_VAR ] ) ? absint( $_POST[ Query\FOLDER_VAR ] ) : 0;
 
 	if ( $folder && Folders\exists( $folder ) && current_user_can( 'upload_files' ) && Permissions\can( Permissions\ORGANIZE ) ) {

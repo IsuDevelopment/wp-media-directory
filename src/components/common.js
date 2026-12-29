@@ -78,11 +78,19 @@ export const unfiledIcon = (
 	</SVG>
 );
 
+function dropMode( folder, altKey ) {
+	if ( ! folder ) {
+		return 'remove';
+	}
+
+	return altKey ? 'add' : 'move';
+}
+
 /**
  * Make an element accept dragged files (and optionally folders).
  *
  * @param {Object}      args
- * @param {number|null} args.folder     Folder files land in; null rejects files.
+ * @param {number|null} args.folder     Folder files land in, 0 takes them out of every folder; null rejects files.
  * @param {number|null} args.folderDrop Parent for dropped folders; null rejects folders.
  * @param {Function}    [args.onHover]  Called after hovering a while.
  * @return {Array} [ isOver, props ]
@@ -141,7 +149,9 @@ export function useDropTarget( { folder, folderDrop, onHover } ) {
 			event.preventDefault();
 			event.stopPropagation();
 			event.dataTransfer.dropEffect =
-				getPayload().type === 'files' && event.altKey ? 'copy' : 'move';
+				getPayload().type === 'files' && folder && event.altKey
+					? 'copy'
+					: 'move';
 		},
 		onDragLeave() {
 			depth.current = Math.max( 0, depth.current - 1 );
@@ -166,8 +176,8 @@ export function useDropTarget( { folder, folderDrop, onHover } ) {
 				fileItems( {
 					ids: payload.ids,
 					folder,
-					mode: event.altKey ? 'add' : 'move',
-					from: payload.from,
+					mode: dropMode( folder, event.altKey ),
+					from: folder ? payload.from : null,
 				} ).catch( () => {} );
 			} else {
 				moveFolder( payload.id, folderDrop ).catch( () => {} );

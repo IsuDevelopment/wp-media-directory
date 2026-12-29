@@ -143,6 +143,14 @@ msgstr[1] "%d pliki"
 msgstr[2] "%d plików"
 
 #. translators: %d: number of files.
+#: build/index.js:11
+msgid "%d file stayed where it was: you are not allowed to edit it."
+msgid_plural "%d files stayed where they were: you are not allowed to edit them."
+msgstr[0] "%d plik został na miejscu: nie masz uprawnień, aby go edytować."
+msgstr[1] "%d pliki zostały na miejscu: nie masz uprawnień, aby je edytować."
+msgstr[2] "%d plików zostało na miejscu: nie masz uprawnień, aby je edytować."
+
+#. translators: %d: number of files.
 #: build/index.js:10
 msgid "Removed %d file from the folder."
 msgid_plural "Removed %d files from the folder."

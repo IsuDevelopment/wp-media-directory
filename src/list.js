@@ -113,6 +113,10 @@ export default function bootList() {
 				if ( ! response.ok ) {
 					throw new Error( String( response.status ) );
 				}
+				// Core redirects a page past the end to the last one.
+				if ( response.redirected ) {
+					url = new URL( response.url );
+				}
 				return response.text();
 			} )
 			.then( ( html ) => {
@@ -151,12 +155,20 @@ export default function bootList() {
 
 	const go = ( folder, nested ) =>
 		load( urlFor( folder, nested ), folder, nested );
-	const reload = () =>
+	// Same page again; after a folder switch that is still loading the address
+	// is the old folder's, so build the new one.
+	const reload = () => {
+		const folder = view.getFolder();
+		const { nested } = getState();
+
 		load(
-			new URL( window.location.href ),
-			view.getFolder(),
-			getState().nested
+			view.getShown().folder === folder
+				? new URL( window.location.href )
+				: urlFor( folder, nested ),
+			folder,
+			nested
 		);
+	};
 
 	const view = createView( {
 		kind: 'list',
@@ -170,6 +182,8 @@ export default function bootList() {
 					return;
 				}
 
+				let removed = false;
+
 				Object.entries( map ).forEach( ( [ id, folders ] ) => {
 					if (
 						! isVisibleIn(
@@ -179,8 +193,14 @@ export default function bootList() {
 						)
 					) {
 						document.getElementById( `post-${ id }` )?.remove();
+						removed = true;
 					}
 				} );
+
+				// Fill the page up again and correct the item count.
+				if ( removed ) {
+					reload();
+				}
 			},
 			onFoldersRemoved( ids ) {
 				if ( ids.includes( view.getFolder() ) ) {

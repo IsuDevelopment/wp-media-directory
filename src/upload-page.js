@@ -9,6 +9,7 @@ import {
 	getLastFolder,
 	rememberFolder,
 } from './store';
+import { stampUploads } from './upload-stamp';
 
 /**
  * Preselect the last folder and stamp core's plupload uploads with the field.
@@ -61,27 +62,11 @@ export default function bootUploadPage() {
 			return false;
 		}
 
-		uploader.bind(
-			'FilesAdded',
-			( up, files ) => {
-				const folder = picked ?? select.value;
-				picked = null;
-				files.forEach( ( file ) => ( file.imdFolder = folder ) );
-			},
-			null,
-			100
-		);
-		uploader.bind(
-			'BeforeUpload',
-			( up, file ) => {
-				up.setOption( 'multipart_params', {
-					...( up.getOption( 'multipart_params' ) || {} ),
-					[ config.folderVar ]: file.imdFolder || '',
-				} );
-			},
-			null,
-			100
-		);
+		stampUploads( uploader, config.folderVar, () => {
+			const folder = Number( picked ?? select.value );
+			picked = null;
+			return folder;
+		} );
 
 		return true;
 	};
