@@ -2,7 +2,7 @@
 Contributors: isudev
 Tags: media library, folders, media folders, organize media, file manager
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.4.4
 License: GPL-2.0-or-later
