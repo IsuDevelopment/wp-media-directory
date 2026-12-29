@@ -27,6 +27,7 @@ import {
 import { createView, folderProps, getActiveView, setActiveView } from './view';
 import { startFiles } from './drag';
 import fitPanel from './fit-panel';
+import { stampUploads } from './upload-stamp';
 
 const { media } = window.wp;
 const browsers = new Set();
@@ -219,23 +220,36 @@ subscribe( ( state ) => {
  *
  * @param {Object} browser AttachmentsBrowser.
  * @param {Object} [next]  Props to change; none reloads the current ones.
+ * @param {number} [want]  Files to fetch before swapping (more than a page
+ *                         keeps the user's place in a long, scrolled grid).
  * @return {Promise} Resolves once swapped; never for a superseded load.
  */
-function load( browser, next = {} ) {
+function load( browser, next = {}, want = 0 ) {
 	const collection = browser.collection;
 	const token = ( browser.imdToken = ( browser.imdToken || 0 ) + 1 );
-	const query = media.model.Query.get( {
-		...collection.props.toJSON(),
-		...next,
-	} );
+	const props = { ...collection.props.toJSON(), ...next };
+	// Query.get() edits the object it is given.
+	const query = media.model.Query.get( { ...props } );
 	const spinner = browser.toolbar?.get( 'spinner' );
 
 	spinner?.show();
 	browser.$el.addClass( 'imd-is-loading' );
 
 	return new Promise( ( resolve ) => {
-		query.more().always( () => {
+		const done = () => {
 			if ( token !== browser.imdToken ) {
+				return;
+			}
+
+			// Search or a filter changed while this was loading: core already
+			// queried for it in the old folder, so ask again with both.
+			if (
+				! window._.isEqual( props, {
+					...collection.props.toJSON(),
+					...next,
+				} )
+			) {
+				load( browser, next ).then( resolve );
 				return;
 			}
 
@@ -244,20 +258,92 @@ function load( browser, next = {} ) {
 			collection.props.set( next, { silent: true } );
 			collection.mirror( query );
 			resolve();
-		} );
+		};
+		const fetchPage = () =>
+			query.more().then( () => {
+				if (
+					token === browser.imdToken &&
+					query.length < want &&
+					query.hasMore()
+				) {
+					fetchPage();
+				} else {
+					done();
+				}
+			}, done );
+
+		fetchPage();
+	} );
+}
+
+/**
+ * Take files out of the grid that left the open folder.
+ *
+ * Core's query keeps its own list: a model left there jumps back into the grid
+ * on its next change, and with pages still to come the server's pages have
+ * shifted, so the next one would skip as many files as were moved. Drop them
+ * from both, and refetch when there is more to load.
+ *
+ * @param {Object}   browser AttachmentsBrowser.
+ * @param {Object[]} models  Attachment models.
+ * @return {number} How many files to load again, 0 when all are loaded.
+ */
+function removeFromGrid( browser, models ) {
+	const { collection } = browser;
+	const query = collection.mirroring;
+	const loaded = collection.length;
+	const hasMore = !! query?.hasMore?.();
+
+	browser.options.selection?.remove( models );
+	query?.remove( models );
+	collection.remove( models );
+
+	return hasMore ? loaded : 0;
+}
+
+/**
+ * Tell loaded files which folders they are in now.
+ *
+ * @param {Object} map Attachment ID => folder IDs.
+ * @return {Object[]} Their models.
+ */
+function setFolders( map ) {
+	return Object.entries( map ).map( ( [ id, folders ] ) => {
+		const model = media.model.Attachment.get( Number( id ) );
+		model.set( 'imdFolders', folders.map( Number ) );
+		return model;
 	} );
 }
 
 function createBrowserView( browser, kind, initial ) {
-	const show = ( folder, nested ) =>
-		load( browser, folderProps( config, folder, nested ) ).then( () =>
+	const show = ( folder, nested, want ) =>
+		load( browser, folderProps( config, folder, nested ), want ).then( () =>
 			view.setShown( { folder, nested } )
 		);
+
+	// Always with the folder props: a reload replaces a folder switch that is
+	// still loading, which would otherwise be lost.
+	const reload = ( want = browser.collection.length ) =>
+		show(
+			view.getFolder(),
+			getState().nested,
+			view.getShown().folder === view.getFolder() ? want : 0
+		);
+
+	// In the library, files selected in the folder just left would stay
+	// selected out of sight, and "Delete permanently" would take them too.
+	// A modal keeps them: picking from several folders is the point there.
+	const clearSelection = () => {
+		if ( kind === 'grid' ) {
+			browser.options.selection?.reset();
+		}
+	};
 
 	const view = createView( {
 		kind,
 		initial,
 		onChange( folder ) {
+			clearSelection();
 			show( folder, getState().nested );
 
 			if ( kind === 'grid' ) {
@@ -274,44 +360,38 @@ function createBrowserView( browser, kind, initial ) {
 		},
 		handlers: {
 			onNestedChange( nested ) {
+				clearSelection();
 				show( view.getFolder(), nested );
 			},
 			onFiled( map, isUndo ) {
-				const current = view.getFolder();
-				const gone = [];
-
-				Object.entries( map ).forEach( ( [ id, folders ] ) => {
-					const model = media.model.Attachment.get( Number( id ) );
-					model.set( 'imdFolders', folders.map( Number ) );
-
-					if (
+				const gone = setFolders( map ).filter(
+					( model ) =>
 						! isVisibleIn(
 							model.get( 'imdFolders' ),
-							current,
+							view.getFolder(),
 							getState().nested
 						)
-					) {
-						gone.push( model );
-					}
-				} );
+				);
 
 				if ( isUndo ) {
-					load( browser );
-					return;
-				}
+					reload();
+				} else if ( gone.length ) {
+					const want = removeFromGrid( browser, gone );
 
-				if ( gone.length ) {
-					browser.options.selection?.remove( gone );
-					browser.collection.remove( gone );
+					if ( want ) {
+						reload( want );
+					}
 				}
 			},
-			onFoldersRemoved( ids ) {
+			onFoldersRemoved( ids, map = {} ) {
 				const current = view.getFolder();
+
+				setFolders( map );
 
 				if ( ids.includes( current ) ) {
 					view.setFolder( ALL );
 				} else if ( current !== ALL ) {
-					load( browser );
+					reload();
 				}
 			},
 			onTreeMoved() {
@@ -319,7 +399,7 @@ function createBrowserView( browser, kind, initial ) {
 					typeof view.getFolder() === 'number' &&
 					getState().nested
 				) {
-					load( browser );
+					reload();
 				}
 			},
 			onFilesDeleted( ids ) {
@@ -333,6 +413,7 @@ function createBrowserView( browser, kind, initial ) {
 	} );
 
 	view.browser = browser;
+	view.reload = reload;
 
 	return view;
 }
@@ -466,10 +547,12 @@ document.addEventListener( 'dragstart', ( event ) => {
 
 	const id = Number( tile.dataset.id );
 	const selection = browser.options.selection;
-	const ids =
-		selection?.get( id ) && selection.length > 1
-			? selection.pluck( 'id' )
-			: [ id ];
+	// Only what is in sight: a modal's selection may hold files from other folders.
+	const ids = selection?.get( id )
+		? selection
+				.pluck( 'id' )
+				.filter( ( item ) => browser.collection.get( item ) )
+		: [ id ];
 
 	startFiles( event, ids, browser.imdView.getFolder() );
 } );
@@ -504,13 +587,26 @@ document.addEventListener(
 // the user has already clicked another folder. Take the folder at drop/pick time.
 let pickedFolder = null;
 
+/**
+ * The folder uploads go to now. A modal that opened on "Upload files" has no
+ * view yet; its library will open in the last folder, so file them there.
+ *
+ * @return {number} Folder ID, 0 for none.
+ */
+function uploadFolder() {
+	const view = getActiveView();
+	const folder = view ? view.uploadFolder() : getLastFolder();
+
+	return typeof folder === 'number' ? folder : 0;
+}
+
 function pickFolder( event ) {
 	const isFileDrop =
 		event.type === 'drop' && event.dataTransfer?.types?.includes( 'Files' );
 	const isFilePick = event.type === 'change' && event.target?.type === 'file';
 
 	if ( isFileDrop || isFilePick ) {
-		pickedFolder = getActiveView()?.uploadFolder() || 0;
+		pickedFolder = uploadFolder();
 	}
 }
 
@@ -524,29 +620,11 @@ window.wp.Uploader.prototype.init = function () {
 
 	const uploader = this.uploader;
 
-	uploader.bind(
-		'FilesAdded',
-		( up, files ) => {
-			const folder =
-				pickedFolder ?? ( getActiveView()?.uploadFolder() || 0 );
-			pickedFolder = null;
-			files.forEach( ( file ) => ( file.imdFolder = folder ) );
-		},
-		null,
-		100
-	);
-
-	uploader.bind(
-		'BeforeUpload',
-		( up, file ) => {
-			up.setOption( 'multipart_params', {
-				...( up.getOption( 'multipart_params' ) || {} ),
-				[ config.folderVar ]: file.imdFolder || '',
-			} );
-		},
-		null,
-		100
-	);
+	stampUploads( uploader, config.folderVar, () => {
+		const folder = pickedFolder ?? uploadFolder();
+		pickedFolder = null;
+		return folder;
+	} );
 
 	uploader.bind( 'UploadComplete', refresh );
 };
@@ -558,14 +636,44 @@ window.wp.apiFetch?.use( ( options, next ) => {
 	const target = options.path || options.url || '';
 
 	if (
-		options.method === 'POST' &&
-		/\/wp\/v2\/media\/?(\?|$)/.test( target )
+		( options.method === 'POST' &&
+			/\/wp\/v2\/media\/?(\?|$)/.test( target ) ) ||
+		( options.method === 'DELETE' && /\/wp\/v2\/media\/\d+/.test( target ) )
 	) {
 		result.then( refresh, () => {} );
 	}
 
 	return result;
 } );
+
+// Opening a folder while files still upload into it loads the finished ones from
+// the server next to their upload tiles; core then gives both the same ID.
+window.wp.Uploader.queue.on( 'reset', () =>
+	browsers.forEach( ( browser ) => {
+		const ids = browser.collection.pluck( 'id' ).filter( Boolean );
+
+		if ( new Set( ids ).size < ids.length ) {
+			browser.imdView.reload();
+		}
+	} )
+);
+
+// Files deleted, trashed or restored with core's own buttons (bulk delete, the
+// details modal) change the folder counts too.
+const attachmentSync = media.model.Attachment.prototype.sync;
+
+media.model.Attachment.prototype.sync = function ( method, model ) {
+	const changesCounts =
+		method === 'delete' ||
+		( method === 'update' && model?.hasChanged?.( 'status' ) );
+	const result = attachmentSync.apply( this, arguments );
+
+	if ( changesCounts ) {
+		result?.then?.( refresh, () => {} );
+	}
+
+	return result;
+};
 
 // Core's Query observes wp.Uploader.queue only for a fixed list of args, so a
 // folder query never shows new uploads until reload. Observe it, filtered by folder.

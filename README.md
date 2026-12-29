@@ -10,7 +10,8 @@ Simple folders for the WordPress Media Library — built to replace HappyFiles P
 - Breadcrumb and subfolder tiles above the files; a folder never looks empty
   when its subfolders hold files.
 - Drag files (or a whole selection) onto a folder, a tile or the breadcrumb.
-  Hold ⌥ Option / Alt to keep them in their current folder as well.
+  Hold ⌥ Option / Alt to keep them in their current folder as well. Drop them
+  on “Not in a folder” to take them out of every folder.
 - Shift / Cmd-click in the grid selects ranges without pressing "Bulk select".
 - Undo everything with ⌘Z / Ctrl+Z or the Undo button in the notice.
 - Uploads go into the open folder, even if you click another folder mid-upload.

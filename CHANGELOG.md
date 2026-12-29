@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.5 — 2026-12-29
+
+- Fixed on WordPress 7.2: images uploaded in Chrome into an open folder (Media
+  Library, media dialogs, Add Media File) landed in “Not in a folder”. Files
+  uploaded on the “Upload files” tab of a fresh media dialog now go to the
+  folder its library opens in.
+- Fixed: after moving files out of a folder with more than one page of files,
+  some of the remaining files never showed up, and moving everything on screen
+  left the grid or the list empty although the folder still had files.
+- Fixed: a moved file could jump back into the folder it had left.
+- Fixed: Undo in a notice reverts the change that notice is about, not simply
+  the last one; quick repeated Ctrl+Z always reverts in order.
+- Fixed: in the Media Library, files selected before opening another folder
+  stayed selected out of sight and could be deleted with “Delete permanently”.
+  In a media dialog, dragging moves only the selected files you can see.
+- Fixed: searching while a folder was still loading showed the unfiltered
+  folder.
+- Fixed: folder counts are right after deleting files with WordPress' own
+  buttons.
+- Fixed: in the list view, sorting by a column and bulk actions keep the open
+  folder, and the item count follows moved files.
+- Fixed: folder names keep characters such as `<`, `"`, `&` and `%`.
+- Fixed: folder labels on “All files” after deleting a folder.
+- Drop files on “Not in a folder” to take them out of all folders.
+- Moving files you may not edit now says how many stayed where they were;
+  dropping files on the folder they are already in no longer reports a move.
+
 ## 0.4.4 — 2026-11-20
 
 - Fixed: editing a block-editor gallery (“Add to gallery”, then back to “Edit

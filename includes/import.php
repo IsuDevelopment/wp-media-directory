@@ -234,7 +234,7 @@ function run( Source $source, string $mode = MODE_MERGE ): array {
 			if ( isset( $map[ $id ] ) && Folders\exists( $map[ $id ] ) ) {
 				++$reused;
 			} else {
-				$name  = trim( sanitize_text_field( $folder['name'] ) );
+				$name  = Folders\clean_name( $folder['name'] );
 				$name  = '' === $name ? __( 'Untitled folder', 'isudev-media-directory' ) : mb_substr( $name, 0, 200 );
 				$match = MODE_MERGE === $mode ? ( $existing[ name_key( $target_parent, $name ) ] ?? 0 ) : 0;
 

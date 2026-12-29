@@ -248,23 +248,13 @@ function get_tree(): WP_REST_Response {
 }
 
 /**
- * Clean a folder name.
- *
- * @param mixed $name Raw name.
- * @return string
- */
-function clean_name( $name ): string {
-	return mb_substr( trim( sanitize_text_field( (string) $name ) ), 0, 200 );
-}
-
-/**
  * POST /folders
  *
  * @param WP_REST_Request $request Request.
  * @return WP_REST_Response|WP_Error
  */
 function create_folder( WP_REST_Request $request ) {
-	$name   = clean_name( $request['name'] );
+	$name   = Folders\clean_name( $request['name'] );
 	$parent = (int) $request['parent'];
 
 	if ( '' === $name ) {
@@ -308,7 +298,7 @@ function update_folder( WP_REST_Request $request ) {
 	);
 
 	if ( null !== $request['name'] ) {
-		$fields['name'] = clean_name( $request['name'] );
+		$fields['name'] = Folders\clean_name( $request['name'] );
 
 		if ( '' === $fields['name'] ) {
 			return new WP_Error( 'imd_empty_name', __( 'Folder name cannot be empty.', 'isudev-media-directory' ), array( 'status' => 400 ) );

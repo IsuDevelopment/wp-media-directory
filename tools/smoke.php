@@ -422,6 +422,24 @@ try {
 	Folders\set( $imd_original );
 }
 
+// Names are stored as typed; a restored folder never hangs under a missing parent.
+$imd_name = 'Smoke A < B & "C" 50%de';
+$imd_made = $imd_rest( 'POST', '/folders', array( 'name' => "  $imd_name\n" ) )['id'];
+$imd_is( 'name keeps its characters', Folders\all()[ $imd_made ]['name'], $imd_name );
+$imd_sub  = Folders\create( 'Smoke orphan', $imd_made );
+$imd_snap = Folders\delete( $imd_sub );
+Folders\delete( $imd_made );
+Folders\restore( $imd_snap );
+$imd_is( 'restore without its parent lands at the top', Folders\all()[ $imd_sub ]['parent'], 0 );
+
+// WordPress 7.2 uploads through REST with the same `imd_folder` field.
+$_POST['imd_folder'] = (string) $imd_sub; // phpcs:ignore WordPress.Security.NonceVerification -- Simulates the upload request.
+$imd_upload          = wp_insert_attachment( array( 'post_title' => 'Smoke upload' ) );
+unset( $_POST['imd_folder'] );
+$imd_is( 'upload lands in the posted folder', Folders\of( array( $imd_upload ) )[ $imd_upload ], array( $imd_sub ) );
+wp_delete_attachment( $imd_upload, true );
+Folders\delete( $imd_sub );
+
 if ( $imd_failed ) {
 	WP_CLI::error( sprintf( "%d passed, %d failed:\n  %s", $imd_passed, count( $imd_failed ), implode( "\n  ", $imd_failed ) ) );
 }

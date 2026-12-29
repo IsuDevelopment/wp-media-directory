@@ -152,7 +152,8 @@ join `folder`. From "All files"/"Not in a folder" (`from` = 0) it replaces all.
 | `media.js` | Backbone patches: `AttachmentsBrowser.initialize/dispose` (mount sidebar + header, initial props, modal scroll fix), `load()` (prefetch-then-swap, no flicker), `Attachment.render` (folder badge), tile drag start, shift/cmd-click → bulk select, `wp.Uploader` folder stamping. |
 | `list.js` | List view: builds the layout around `#posts-filter`; `load()` fetches the page for the new folder URL and swaps `#the-list` + `.tablenav-pages` (no reload, `history.replaceState`, full navigation only as fallback); row dragging; hidden inputs that keep the folder through filter submits. |
 | `upload-page.js` | `media-new.php`: preselects the last folder in `#imd-upload-folder`, remembers changes, stamps core's global plupload `window.uploader` (`FilesAdded`/`BeforeUpload`) with the picked folder. |
-| `list-swap.js` | Pure-DOM swap of `#the-list` + `.tablenav-pages` from a fetched page; unit-tested in `src/test/list-swap.test.js`. Standard CSS selectors only (jQuery's `:checkbox` throws). |
+| `upload-stamp.js` | `stampUploads()`: puts the folder on every file and into plupload's `multipart_params`, before core's 7.2 REST upload pipeline copies them. Used by `media.js` and `upload-page.js`; unit-tested in `src/test/upload-stamp.test.js`. |
+| `list-swap.js` | Pure-DOM swap of `#the-list` + `.tablenav-pages`, sort links and the bulk-action referer from a fetched page; unit-tested in `src/test/list-swap.test.js`. Standard CSS selectors only (jQuery's `:checkbox` throws). |
 | `drag.js` | Current drag payload (`files` or `folder`), custom drag image, `imd-is-dragging` body class. |
 | `fit-panel.js` | Keeps the sidebar panel in the viewport and full height (replaces CSS sticky, see AGENTS.md). |
 | `components/sidebar.js` | Header: expand all / collapse all, "files from subfolders" pressed-icon switch, divider, new folder, ⚙ `ViewOptions` menu. Tree: special rows, `FolderRow` (expand, inline rename, drag, context menu, keyboard), new-folder row, folder search, scroll to the open folder. |
@@ -178,11 +179,15 @@ fetches page 1, then `props.set(…, {silent})` + `collection.mirror(query)` →
 collection → snackbar with Undo → undo entry `POST /items/set previous`.
 
 **Upload.** `drop`/file-input `change` (capture) stamps `pickedFolder` from the
-active view → plupload `FilesAdded` copies it onto each file → `BeforeUpload`
-puts it in `multipart_params.imd_folder` → `Admin\file_upload()` on
-`add_attachment` → `UploadComplete` → `store.refresh()`. On `media-new.php` `upload-page.js` stamps from the "Upload to folder"
-select instead (the no-JS uploader posts the same field). REST uploads
-(`POST /wp/v2/media`: Image block, featured image) are not filed; an
+active view (last folder when a modal has no library yet) → `stampUploads()` on
+plupload `FilesAdded` (priority 1000) copies it onto each file and into
+`multipart_params.imd_folder`. Then either plupload posts to `async-upload.php`
+(`BeforeUpload` sets each file's own folder again), or, on WordPress 7.2 in
+Chrome over https, core's `wp.mediaUploadPipeline` posts images to
+`/wp/v2/media` with the same params. Both reach `Admin\file_upload()` on
+`add_attachment` through `$_POST` → `store.refresh()`. On `media-new.php` `upload-page.js` stamps from the "Upload to folder"
+select instead (the no-JS uploader posts the same field). Files dropped straight onto a block
+(`POST /wp/v2/media` without the field) are not filed; an
 `apiFetch` middleware in `media.js` only calls `store.refresh()` after them.
 
 **Download folder.** Row/tile menu "Download" (only when `config.download` and
@@ -273,6 +278,10 @@ admin (`docs/VERIFY.md`), plus `npm run check`.
 | Manage frame modes `grid`/`edit`/`select`, `activateMode`/`deactivateMode` | `media.js` shift-click | Shift-click opens the details modal |
 | `wp.Uploader.prototype.init`, plupload `FilesAdded`/`BeforeUpload`/`UploadComplete`, `setOption('multipart_params')` | `media.js` | Uploads land outside the folder |
 | `wp.media.model.Query.prototype.initialize`, `this.args`, `filters`, `observe( wp.Uploader.queue )` (core's allowed-args list) | `media.js` | Files uploaded into a folder appear only after a reload |
+| `wp.mediaUploadPipeline.routeBatch()` (7.2+) runs in `FilesAdded` at priority 100 and forwards `multipart_params` as REST fields | `upload-stamp.js` | On Chrome, images uploaded into a folder land in “Not in a folder” |
+| `Attachments.mirroring` / `Query.hasMore()`; `Query.get()` changes the props it is given | `media.js load()`, `removeFromGrid()` | Files missing after a move and scroll, moved files jump back, grid never stops loading |
+| `wp.media.model.Attachment.prototype.sync` (`delete`, `update` of `status`), `wp.Uploader.queue` `reset` | `media.js` | Folder counts stale after core's delete; double tiles after uploading |
+| List table `thead`/`tfoot` sort links and `_wp_http_referer` | `list-swap.js` | Sorting or a bulk action leaves the open folder |
 | `pre-upload-ui` inside `#file-form`, global `window.uploader` from `plupload/handlers.js` | `admin.php`, `upload-page.js` | "Upload to folder" missing or ignored on Add Media File |
 | `wp.apiFetch.use` middleware, editor uploads via `POST /wp/v2/media` | `media.js` | Folder counts stale after uploading onto a block until reload |
 | `ajax_query_attachments_args` + raw `$_REQUEST['query']` (core whitelists keys) | `query.php` | Every folder shows all files |
