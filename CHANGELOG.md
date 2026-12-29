@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.5 — 2026-12-29
 
 - Fixed on WordPress 7.2: images uploaded in Chrome into an open folder (Media
   Library, media dialogs, Add Media File) landed in “Not in a folder”. Files

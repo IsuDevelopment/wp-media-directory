@@ -4,7 +4,7 @@ Tags: media library, folders, media folders, organize media, file manager
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,15 @@ It needs the PHP zip extension, which most hosts have.
 4. Importing folders from another plugin.
 
 == Changelog ==
+
+= 0.4.5 =
+* Fixed on WordPress 7.2: images uploaded in Chrome go into the open folder again.
+* Fixed: files that seemed to disappear, or jumped back, after moving others out of a large folder.
+* Fixed: Undo in a notice reverts the change that notice is about.
+* Fixed: files selected in another folder no longer stay selected out of sight in the Media Library.
+* Fixed: the list view keeps the open folder when sorting and after bulk actions.
+* Fixed: folder names keep characters such as <, " and %.
+* Drop files on “Not in a folder” to take them out of all folders.
 
 = 0.4.4 =
 * Fixed: editing a gallery in the block editor no longer drops files after “Add to gallery”, and no longer shows the folder panel there.
