@@ -31,15 +31,15 @@ this file honest: every file, REST route and WordPress hook must appear here.
 | `folders.php` | `…\Folders` | **Repository — the only code that touches the tables.** Tree reads, CRUD, `subtree()`, `scope()`, `of()`, `set()`, `insert_items()`, `attachments_in()`, `delete()` → snapshot, `restore()`, `tree()` with counts. |
 | `query.php` | `…\Query` | Narrows attachment queries: `ajax_query_attachments_args` (grid + modals), `pre_get_posts` (list view), `posts_where` (the SQL), `the_posts` (primes folder IDs), `folders_of()` cache. |
 | `rest.php` | `…\REST` | All routes. Every write returns the fresh `tree` plus what the client needs to undo. |
-| `admin.php` | `…\Admin` | Enqueue on `wp_enqueue_media` + `upload.php`, `window.isudevMediaDirectory` config, `imdFolders` in attachment JSON, filing uploads (`add_attachment`), "Upload to folder" field on `media-new.php`, cleanup on `delete_attachment`. |
+| `admin.php` | `…\Admin` | Enqueue on `wp_enqueue_media` + `upload.php`, `window.isudevMediaDirectory` config, `imdFolders` in attachment JSON, filing uploads (`add_attachment`), "Upload to folder" field on `media-new.php`, "Folder" column in the list view, `importFrom`/`importUrl` for the first-run hint, cleanup on `delete_attachment`. |
 | `download.php` | `…\Download` | Folder → ZIP: `build()` (originals via `wp_get_original_image_path`, subfolders as directories, files the user cannot `read_post` skipped, `CM_STORE`, duplicate names get ` (2)`), `handle()` streams it on `admin-post.php?action=isudev_media_directory_download&folder=` (nonce + `upload_files` + `imd_view_folders`). `base_url()` → `config.download` (empty without the zip extension, which hides the menu item). |
 | `settings.php` | `…\Settings` | Every tab is white core `.postbox` panels (`panel_open()` / `panel_close()`, small inline CSS in `enqueue_styles()`). Preferences: `preference_defs()` (nested, tiles, reveal, per_post_type), site defaults `get()`, per-user `prefs_for_user()` / `save_prefs_for_user()` / `prefs_for_js()`. Media → Folder settings (admins only) with tabs General (preference defaults), Permissions (matrix form), Import (per-source preview, merge/separate, HappyFiles permissions, cleanup with confirmation). Results via a per-user transient notice. |
 | `permissions.php` | `…\Permissions` | Role × action matrix (option `isudev_media_directory_permissions`) granted as capabilities `imd_view_folders`, `imd_organize_files`, `imd_manage_folders`, `imd_delete_folders` via `user_has_cap`. `can_delete()` = delete cap, or manage cap on an empty folder. `for_js()` → `config.can`. |
-| `import.php` | `…\Import` | Import engine: `sources()` registry (filter `isudev_media_directory/import_sources`), `preview()`, `run( $source, merge\|separate )`, `happyfiles_permissions()`, `cleanup()` (refused while the source plugin is active), conflict notice. Idempotent via `import_ref = <source>:<source id>` (`<source>:root` for the separate-mode folder). |
+| `import.php` | `…\Import` | Import engine: `sources()` registry (filter `isudev_media_directory/import_sources`), `preview()`, `run( $source, merge\|separate )`, `first_with_folders()`, `happyfiles_permissions()`, `cleanup()` (refused while the source plugin is active), conflict notice. Idempotent via `import_ref = <source>:<source id>` (`<source>:root` for the separate-mode folder). |
 | `import/class-source.php` | `…\Import\Source` | Abstract source: `slug()`, `name()`, `folders()` (`[id => {name, parent}]`, parent `''` = root), `items()` (`[[folder id, attachment id]]`), `cleanup()`, `active_plugin()` (matches active plugins' "Plugin Name" against `plugin_patterns()`). |
 | `import/class-taxonomy-source.php` | `…\Import\Taxonomy_Source` | Taxonomy-based plugins: HappyFiles (`happyfiles_category`, colours from term meta `happyfiles_folder_color`), Folders by Premio (`media_folder`), Enhanced Media Library (`media_category`), WP Media Folder (`wpmf-category`, skips its `wp-media-folder-root` term), Wicked Folders (`wf_attachment_folders`). SQL only, works with the plugin off; items via `term_taxonomy_id`. Cleanup deletes terms, relationships, meta. |
-| `import/class-table-source.php` | `…\Import\Table_Source` | Table-based plugins: FileBird (`fbv`, `fbv_attachment_folder`, colours from option `fbv_folder_colors`, deleted by cleanup), Real Media Library (`realmedialibrary`, `realmedialibrary_posts`; parent `-1` = root). Cleanup drops their tables. |
-| `updater.php` | `…\Updater` | Plugin Update Checker against the public releases repository; boots only from a release zip. The main file loads it only if present: the wordpress.org build drops it (see `docs/RELEASE.md`). |
+| `import/class-table-source.php` | `…\Import\Table_Source` | Table-based plugins: FileBird (`fbv`, `fbv_attachment_folder`, colours from option `fbv_folder_colors`, deleted by cleanup), Real Media Library (`realmedialibrary`, `realmedialibrary_posts`; parent `-1` = root), CatFolders (`catfolders`, `catfolders_posts`). Names are HTML-decoded (FileBird stores `&amp;`). Cleanup drops their tables. |
+| `updater.php` | `…\Updater` | Plugin Update Checker against the public releases repository; boots only from a release zip. `configure()` accepts only the built zip attached to a release: no zip = no update, never GitHub's source archive. The main file loads it only if present: the wordpress.org build drops it (see `docs/RELEASE.md`). |
 | `class-command.php` | `…\CLI\Command` | `wp media-directory list`, `sources`, `import <source> [--mode=merge\|separate] [--permissions]`, `cleanup <source> [--yes]`, `permissions`; `import-happyfiles` kept as an alias. |
 | `uninstall.php` | — | Drops both tables, options and user meta. Only on delete, never on deactivate. |
 
@@ -54,6 +54,8 @@ this file honest: every file, REST route and WordPress hook must appear here.
 | `admin_enqueue_scripts` | action | `Admin\enqueue_library` | List view and `media-new.php` never call `wp_enqueue_media()`. |
 | `pre-upload-ui` | action | `Admin\upload_folder_field` | "Upload to folder" select on `media-new.php`. |
 | `wp_prepare_attachment_for_js` | filter | `Admin\attachment_json` | `imdFolders` on every attachment model. |
+| `manage_media_columns` | filter | `Admin\add_folder_column` | "Folder" column after the file name (list view). |
+| `manage_media_custom_column` | action | `Admin\folder_column` | Folder links in that column. |
 | `add_attachment` | action | `Admin\file_upload` | File an upload into its stamped folder. |
 | `delete_attachment` | action | `Admin\forget_attachment` | Drop deleted files from folders. |
 | `media_library_infinite_scrolling` | filter | `Admin\infinite_scrolling` | Force infinite scrolling on WP 7.0; from 7.1 core's value (with the user's profile opt-out) passes through. |
@@ -69,7 +71,8 @@ this file honest: every file, REST route and WordPress hook must appear here.
 | `user_has_cap` | filter | `Permissions\grant` | Grant our capabilities from the matrix; explicit grants/denials (role editors) win. |
 | `admin_notices` | action | `Import\conflict_notice` | Another folder plugin active (Media, Plugins, our settings screens). |
 
-Plus `register_activation_hook` → `Schema\install`, `WP_CLI::add_command( 'media-directory' )`,
+Plus PUC's `vcs_update_detection_strategies` (added through `$checker->addFilter()`) →
+`Updater\only_releases`, `register_activation_hook` → `Schema\install`, `WP_CLI::add_command( 'media-directory' )`,
 and Plugin Update Checker's own hooks (slug `isudev-media-directory`).
 
 ### Extension points (public API)
@@ -147,20 +150,23 @@ join `folder`. From "All files"/"Not in a folder" (`from` = 0) it replaces all.
 | File | Role |
 | --- | --- |
 | `index.js` | Entry. Global Cmd/Ctrl+Z, grid↔list switch keeps the folder, mounts `Notices` root, boots list view. |
-| `store.js` | Shared state (`tree`, `nested`, `prefs`, `expanded`, `notices`, `deleting`); `can` / `canDeleteFolder()` (permissions); `setPref()`; `removeFolder()` (ask or delete); `expandAll()` / `collapseAll()`; `downloadFolder()` (navigates to `config.download`); `setPanelHidden()` (localStorage `imd:panel-hidden`, body class `imd-panel-hidden` that hides the panel in every view; "Show folders" then sits in `ContentHeader`, also on "All files"); last-folder memory in localStorage (`imd:last-folder`, or `imd:last-folder:<typenow>` with per-content-type on) via `subscribe`/`getState`; tree helpers (`getChildren`, `getPath`, `isWithin`, `isVisibleIn`); server actions (`createFolder`, `renameFolder`, `setFolderColor`, `moveFolder`, `deleteFolder`, `fileItems`, `setNested`, `refresh`); undo stack; snackbars. Notifies views through `registerView` handlers. |
+| `store.js` | Shared state (`tree`, `nested`, `prefs`, `expanded`, `notices`, `deleting`, `moving`); `requestMove()` (opens the move dialog); `can` / `canDeleteFolder()` (permissions); `setPref()`; `removeFolder()` (ask or delete); `expandAll()` / `collapseAll()`; `downloadFolder()` (navigates to `config.download`); `setPanelHidden()` (localStorage `imd:panel-hidden`, body class `imd-panel-hidden` that hides the panel in every view; "Show folders" then sits in `ContentHeader`, also on "All files"); last-folder memory in localStorage (`imd:last-folder`, or `imd:last-folder:<typenow>` with per-content-type on) via `subscribe`/`getState`; tree helpers (`getChildren`, `getPath`, `isWithin`, `isVisibleIn`); server actions (`createFolder`, `renameFolder`, `setFolderColor`, `moveFolder`, `deleteFolder`, `fileItems`, `setNested`, `refresh`); undo stack; snackbars. Notifies views through `registerView` handlers. |
 | `view.js` | `createView()` — one per place that shows files (grid, each modal browser, list). Holds the *selected* folder and the *shown* folder (lags while loading); expands the tree to the opened folder when `prefs.reveal`. `getActiveView()` decides where uploads go. `folderProps()` builds query props. |
-| `media.js` | Backbone patches: `AttachmentsBrowser.initialize/dispose` (mount sidebar + header, initial props, modal scroll fix), `load()` (prefetch-then-swap, no flicker), `Attachment.render` (folder badge), tile drag start, shift/cmd-click → bulk select, `wp.Uploader` folder stamping. |
-| `list.js` | List view: builds the layout around `#posts-filter`; `load()` fetches the page for the new folder URL and swaps `#the-list` + `.tablenav-pages` (no reload, `history.replaceState`, full navigation only as fallback); row dragging; hidden inputs that keep the folder through filter submits. |
+| `media.js` | Backbone patches: `AttachmentsBrowser.initialize/dispose` (mount sidebar + header, initial props, modal scroll fix), `load()` (prefetch-then-swap, no flicker), `Attachment.render` (folder badge), `Attachment.Details.render` ("Folder: … Move" line), `addMoveButton()` ("Move to folder" in bulk select), tile drag start, shift/cmd-click → bulk select, `wp.Uploader` folder stamping. |
+| `list.js` | List view: builds the layout around `#posts-filter`; `load()` fetches the page for the new folder URL and swaps `#the-list` + `.tablenav-pages` (no reload, `history.replaceState`, full navigation only as fallback); row dragging; "Move to folder" in both Bulk actions menus (opens the dialog instead of submitting); reloads the rows after every move (Folder column); hidden inputs that keep the folder through filter submits. |
 | `upload-page.js` | `media-new.php`: preselects the last folder in `#imd-upload-folder`, remembers changes, stamps core's global plupload `window.uploader` (`FilesAdded`/`BeforeUpload`) with the picked folder. |
 | `upload-stamp.js` | `stampUploads()`: puts the folder on every file and into plupload's `multipart_params`, before core's 7.2 REST upload pipeline copies them. Used by `media.js` and `upload-page.js`; unit-tested in `src/test/upload-stamp.test.js`. |
 | `list-swap.js` | Pure-DOM swap of `#the-list` + `.tablenav-pages`, sort links and the bulk-action referer from a fetched page; unit-tested in `src/test/list-swap.test.js`. Standard CSS selectors only (jQuery's `:checkbox` throws). |
+| `match-folders.js` | Folder search (matches plus their ancestors), shared by the tree and the move dialog; unit-tested in `src/test/match-folders.test.js`. |
+| `file-folder.js` | The "Folder: … Move" line in a file's details; updates in place so its button keeps the focus; unit-tested in `src/test/file-folder.test.js`. |
 | `drag.js` | Current drag payload (`files` or `folder`), custom drag image, `imd-is-dragging` body class. |
 | `fit-panel.js` | Keeps the sidebar panel in the viewport and full height (replaces CSS sticky, see AGENTS.md). |
-| `components/sidebar.js` | Header: expand all / collapse all, "files from subfolders" pressed-icon switch, divider, new folder, ⚙ `ViewOptions` menu. Tree: special rows, `FolderRow` (expand, inline rename, drag, context menu, keyboard), new-folder row, folder search, scroll to the open folder. |
-| `components/content-header.js` | Breadcrumb, "N more files in subfolders" hint, subfolder tiles (drop targets, right-click `TileMenu` rename/delete, F2) and a `NewFolderTile`. Nothing on "All files"; tiles only with `prefs.tiles`. Experiment, grid only: `HeaderActions` (pressed toggles for tiles and files from subfolders, new folder) right of the breadcrumb; the new-folder tile is then hidden. Follows the *shown* folder. |
+| `components/sidebar.js` | Header: title and labelled "New folder"; below it the "files from subfolders" pressed-icon switch, one expand/collapse all toggle (both only when subfolders exist), ⚙ `ViewOptions` menu, hide panel. No folders yet: a short explanation, "New folder" and, when another plugin left folders, a link to the import. Tree: special rows, `FolderRow` (expand, inline rename, drag, context menu, keyboard), new-folder row, folder search, scroll to the open folder. |
+| `components/content-header.js` | Breadcrumb, "N more files in subfolders" hint, subfolder tiles (drop targets, right-click `TileMenu` rename/move/delete, F2) and a `NewFolderTile`. Nothing on "All files"; tiles only with `prefs.tiles`. Experiment, grid only: `HeaderActions` (pressed toggles for tiles and files from subfolders, new folder) right of the breadcrumb; the new-folder tile is then hidden. Follows the *shown* folder. |
 | `components/folder-color.js` | "Change color" popover: core `ColorPalette` with the preset `folderColors()`, custom colour and Clear; saves debounced through `store.setFolderColor()` (undoable). |
+| `components/move-modal.js` | "Move to folder" dialog for files or a folder: searchable radio list, "Not in a folder" / "Top level", new folder in place. The way to move without dragging (phone, keyboard, long trees). |
 | `components/delete-folder-modal.js` | "What happens to the files?" dialog. |
-| `components/notices.js` | Snackbars + the delete dialog, rendered once per page above the media modal. |
+| `components/notices.js` | Snackbars + the delete and move dialogs, rendered once per page above the media modal. |
 | `components/common.js` | `useStore`, `useViewFolder`, `useDropTarget`, `NameInput`, `FolderIcon` (outline, or filled in the folder's colour), icons (folder, all files, unfiled, nested, collapse all). |
 | `style.scss` | All styles; sections per area (panel/tree, grid, modal, list, header, tiles, snackbars, delete dialog). |
 
@@ -177,6 +183,11 @@ fetches page 1, then `props.set(…, {silent})` + `collection.mirror(query)` →
 `store.fileItems()` → `POST /items` → `setState({tree})` + `eachView('onFiled')`
 → models get `imdFolders`, files no longer visible are removed from the
 collection → snackbar with Undo → undo entry `POST /items/set previous`.
+
+**Move without dragging.** Bulk select button, Bulk actions menu, the details
+line or a folder's "Move to…" → `store.requestMove( { ids, from, onDone } | { folder } )`
+→ `MoveModal` → the same `fileItems()` / `moveFolder()` as a drop, so undo and
+view updates are shared.
 
 **Upload.** `drop`/file-input `change` (capture) stamps `pickedFolder` from the
 active view (last folder when a modal has no library yet) → `stampUploads()` on
@@ -290,4 +301,8 @@ admin (`docs/VERIFY.md`), plus `npm run check`.
 | List table `#posts-filter`, `#the-list tr#post-<id>`, `.tablenav .tablenav-pages`, `input[name="media[]"]`, `.view-switch a`; core's check-column handlers delegated on `body` | `list.js`, `index.js` | List view without sidebar, rows not draggable, folder switch shows stale rows/pagination, "select all" dead after a switch |
 | Core `.postbox` / `.postbox-header` / `.inside` markup and styles | `settings.php` | Settings tabs lose their white panels |
 | `WP_Query` result cache (6.1+) keyed on `wp_cache_get_last_changed( 'posts' )`; `Folders\items_changed()` bumps it | `folders.php` | With a persistent object cache a folder shows stale files after a move until the toggle/args change |
+| `common.css` `[role="treeitem"] span[aria-hidden]` (absolute position), outweighed by `.imd-row__dot` tripled | `style.scss` | "Another file is in this folder too" dot sits on top of the folder icon |
+| Grid bulk select: `browser.toolbar`, controller events `selection:toggle`, `selection:action:done`, `select:activate`/`select:deactivate` | `media.js addMoveButton()` | "Move to folder" missing, or "Delete permanently" enabled with nothing selected |
+| `wp.media.view.Attachment.Details.prototype.render`, `.attachment-info .details` markup | `media.js`, `file-folder.js` | No "Folder:" line in file details |
+| `#bulk-action-selector-top/bottom`, `#doaction`, `#doaction2` | `list.js addBulkMove()` | "Move to folder" missing from Bulk actions, or it submits the form |
 | Media modal z-index 160000 | `style.scss` (`.imd-delete-overlay` 170000, snackbars 200000) | Dialog/snackbars behind the modal |

@@ -34,59 +34,59 @@ msgstr "Proste foldery w bibliotece mediów. Pliki są widoczne w całym drzewie
 msgid "IsuDev"
 msgstr "IsuDev"
 
-#: includes/rest.php:271
-#: includes/rest.php:314
+#: includes/rest.php:261
+#: includes/rest.php:304
 msgid "Folder name cannot be empty."
 msgstr "Nazwa folderu nie może być pusta."
 
-#: includes/rest.php:275
+#: includes/rest.php:265
 msgid "The parent folder no longer exists."
 msgstr "Folder nadrzędny już nie istnieje."
 
 #: includes/download.php:89
-#: includes/rest.php:299
-#: includes/rest.php:356
-#: includes/rest.php:471
+#: includes/rest.php:289
+#: includes/rest.php:346
+#: includes/rest.php:461
 msgid "Folder not found."
 msgstr "Nie znaleziono folderu."
 
-#: includes/rest.php:322
-#: build/index.js:13
+#: includes/rest.php:312
+#: build/index.js:3
 msgid "A folder cannot be moved into itself."
 msgstr "Nie można przenieść folderu do niego samego."
 
-#: includes/rest.php:377
+#: includes/rest.php:367
 msgid "Choose a folder outside the one being deleted."
 msgstr "Wybierz folder spoza usuwanego folderu."
 
-#: includes/rest.php:383
+#: includes/rest.php:373
 msgid "You are not allowed to delete some of these files."
 msgstr "Nie masz uprawnień do usunięcia części tych plików."
 
-#: includes/rest.php:467
+#: includes/rest.php:457
 msgid "No files you can edit were selected."
 msgstr "Nie zaznaczono plików, które możesz edytować."
 
 #: includes/settings.php:164
 #: includes/settings.php:165
 #: includes/settings.php:336
-#: build/index.js:19
+#: build/index.js:21
 msgid "Folder settings"
 msgstr "Ustawienia folderów"
 
-#: build/index.js:21
-#: build/index.js:22
+#: build/index.js:23
+#: build/index.js:24
 msgid "Subfolders"
 msgstr "Podfoldery"
 
-#: includes/import.php:379
+#: includes/import.php:406
 #: includes/settings.php:565
 msgid "Import folders"
 msgstr "Importuj foldery"
 
 #: includes/download.php:191
 #: includes/rest.php:78
-#: includes/settings.php:630
+#: includes/settings.php:632
 msgid "Sorry, you are not allowed to do that."
 msgstr "Niestety, nie masz uprawnień, aby to zrobić."
 
@@ -99,7 +99,8 @@ msgid "Something went wrong. Please try again."
 msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
 #. translators: 1: folder name, 2: number of files.
-#: build/index.js:4
+#: build/index.js:7
+#, js-format
 msgid "Deleted folder “%1$s” and %2$d file."
 msgid_plural "Deleted folder “%1$s” and %2$d files."
 msgstr[0] "Usunięto folder „%1$s” i %2$d plik."
@@ -107,7 +108,8 @@ msgstr[1] "Usunięto folder „%1$s” i %2$d pliki."
 msgstr[2] "Usunięto folder „%1$s” i %2$d plików."
 
 #. translators: 1: folder name, 2: number of files, 3: target folder name.
-#: build/index.js:5
+#: build/index.js:8
+#, js-format
 msgid "Deleted folder “%1$s”. %2$d file moved to “%3$s”."
 msgid_plural "Deleted folder “%1$s”. %2$d files moved to “%3$s”."
 msgstr[0] "Usunięto folder „%1$s”. %2$d plik przeniesiono do „%3$s”."
@@ -115,7 +117,8 @@ msgstr[1] "Usunięto folder „%1$s”. %2$d pliki przeniesiono do „%3$s”."
 msgstr[2] "Usunięto folder „%1$s”. %2$d plików przeniesiono do „%3$s”."
 
 #. translators: 1: folder name, 2: number of files.
-#: build/index.js:6
+#: build/index.js:9
+#, js-format
 msgid "Deleted folder “%1$s”. %2$d file is now not in a folder."
 msgid_plural "Deleted folder “%1$s”. %2$d files are now not in a folder."
 msgstr[0] "Usunięto folder „%1$s”. %2$d plik jest teraz bez folderu."
@@ -123,19 +126,22 @@ msgstr[1] "Usunięto folder „%1$s”. %2$d pliki są teraz bez folderu."
 msgstr[2] "Usunięto folder „%1$s”. %2$d plików jest teraz bez folderu."
 
 #. translators: %s: folder name.
-#: build/index.js:7
+#: build/index.js:10
+#, js-format
 msgid "Deleted folder “%s”."
 msgstr "Usunięto folder „%s”."
 
 #. translators: %s: folder name.
-#: build/index.js:8
+#: build/index.js:11
+#, js-format
 msgid "Restored folder “%s”."
 msgstr "Przywrócono folder „%s”."
 
 #. translators: %d: number of files.
-#: build/index.js:9
-#: build/index.js:20
-#: build/index.js:23
+#: build/index.js:17
+#: build/index.js:22
+#: build/index.js:25
+#, js-format
 msgid "%d file"
 msgid_plural "%d files"
 msgstr[0] "%d plik"
@@ -143,7 +149,8 @@ msgstr[1] "%d pliki"
 msgstr[2] "%d plików"
 
 #. translators: %d: number of files.
-#: build/index.js:11
+#: build/index.js:12
+#, js-format
 msgid "%d file stayed where it was: you are not allowed to edit it."
 msgid_plural "%d files stayed where they were: you are not allowed to edit them."
 msgstr[0] "%d plik został na miejscu: nie masz uprawnień, aby go edytować."
@@ -151,7 +158,8 @@ msgstr[1] "%d pliki zostały na miejscu: nie masz uprawnień, aby je edytować."
 msgstr[2] "%d plików zostało na miejscu: nie masz uprawnień, aby je edytować."
 
 #. translators: %d: number of files.
-#: build/index.js:10
+#: build/index.js:13
+#, js-format
 msgid "Removed %d file from the folder."
 msgid_plural "Removed %d files from the folder."
 msgstr[0] "Usunięto %d plik z folderu."
@@ -159,7 +167,8 @@ msgstr[1] "Usunięto %d pliki z folderu."
 msgstr[2] "Usunięto %d plików z folderu."
 
 #. translators: 1: number of files, 2: folder name.
-#: build/index.js:11
+#: build/index.js:14
+#, js-format
 msgid "Added %1$d file to “%2$s”."
 msgid_plural "Added %1$d files to “%2$s”."
 msgstr[0] "Dodano %1$d plik do „%2$s”."
@@ -167,7 +176,8 @@ msgstr[1] "Dodano %1$d pliki do „%2$s”."
 msgstr[2] "Dodano %1$d plików do „%2$s”."
 
 #. translators: 1: number of files, 2: folder name.
-#: build/index.js:12
+#: build/index.js:15
+#, js-format
 msgid "Moved %1$d file to “%2$s”."
 msgid_plural "Moved %1$d files to “%2$s”."
 msgstr[0] "Przeniesiono %1$d plik do „%2$s”."
@@ -175,7 +185,8 @@ msgstr[1] "Przeniesiono %1$d pliki do „%2$s”."
 msgstr[2] "Przeniesiono %1$d plików do „%2$s”."
 
 #. translators: %d: number of files.
-#: build/index.js:13
+#: build/index.js:16
+#, js-format
 msgid "Put %d file back."
 msgid_plural "Put %d files back."
 msgstr[0] "Przywrócono %d plik."
@@ -183,142 +194,156 @@ msgstr[1] "Przywrócono %d pliki."
 msgstr[2] "Przywrócono %d plików."
 
 #. translators: 1: folder name, 2: target folder name.
-#: build/index.js:14
+#: build/index.js:5
+#, js-format
 msgid "Moved “%1$s” into “%2$s”."
 msgstr "Przeniesiono „%1$s” do „%2$s”."
 
 #. translators: %s: folder name.
-#: build/index.js:15
+#: build/index.js:6
+#, js-format
 msgid "Moved “%s” to the top level."
 msgstr "Przeniesiono „%s” na najwyższy poziom."
 
 #. translators: %s: folder name.
-#: build/index.js:16
+#: build/index.js:4
+#, js-format
 msgid "Moved “%s” back."
 msgstr "Przeniesiono „%s” z powrotem."
 
-#: build/index.js:17
+#: build/index.js:18
 msgid "Collapse"
 msgstr "Zwiń"
 
-#: build/index.js:17
+#: build/index.js:18
 msgid "Expand"
 msgstr "Rozwiń"
 
-#: build/index.js:17
-#: build/index.js:21
+#: build/index.js:18
+#: build/index.js:23
 msgid "Folder name"
 msgstr "Nazwa folderu"
 
 #. translators: %s: folder name.
 #: build/index.js:3
+#, js-format
 msgid "Renamed back to “%s”."
 msgstr "Przywrócono nazwę „%s”."
 
 #. translators: %d: number of files.
-#: build/index.js:18
+#: build/index.js:19
+#, js-format
 msgid "%d file including subfolders"
 msgid_plural "%d files including subfolders"
 msgstr[0] "%d plik razem z podfolderami"
 msgstr[1] "%d pliki razem z podfolderami"
 msgstr[2] "%d plików razem z podfolderami"
 
-#: build/index.js:18
+#: build/index.js:19
 msgid "Folder actions"
 msgstr "Akcje folderu"
 
-#: build/index.js:18
+#: build/index.js:19
 msgid "New subfolder"
 msgstr "Nowy podfolder"
 
-#: build/index.js:18
 #: build/index.js:19
+#: build/index.js:21
 msgid "Rename"
 msgstr "Zmień nazwę"
 
-#: build/index.js:18
 #: build/index.js:19
+#: build/index.js:21
 msgid "Delete"
 msgstr "Usuń"
 
-#: build/index.js:18
-#: build/index.js:21
+#: build/index.js:19
+#: build/index.js:23
+#: build/index.js:32
 msgid "New folder name"
 msgstr "Nazwa nowego folderu"
 
 #. translators: %s: folder name.
 #: build/index.js:2
+#, js-format
 msgid "Removed folder “%s”."
 msgstr "Usunięto folder „%s”."
 
-#: build/index.js:18
 #: build/index.js:19
+#: build/index.js:20
 msgid "Folders"
 msgstr "Foldery"
 
 #. translators: %s: folder name.
-#: build/index.js:19
+#: build/index.js:20
+#: build/index.js:33
+#, js-format
 msgid "New folder in “%s”"
 msgstr "Nowy folder w „%s”"
 
-#: build/index.js:19
-#: build/index.js:21
+#: build/index.js:20
+#: build/index.js:23
+#: build/index.js:33
 msgid "New folder"
 msgstr "Nowy folder"
 
-#: build/index.js:18
+#: build/index.js:20
 msgid "Show files from subfolders"
 msgstr "Pokaż pliki z podfolderów"
 
-#: build/index.js:19
+#: build/index.js:20
+#: build/index.js:32
 msgid "Search folders"
 msgstr "Szukaj folderów"
 
-#: build/index.js:19
-#: build/index.js:21
+#: build/index.js:20
+#: build/index.js:23
 msgid "All files"
 msgstr "Wszystkie pliki"
 
-#: includes/admin.php:191
-#: build/index.js:19
-#: build/index.js:21
+#: includes/admin.php:203
+#: includes/admin.php:269
+#: build/index.js:20
+#: build/index.js:23
+#: build/index.js:24
+#: build/index.js:32
 msgid "Not in a folder"
 msgstr "Bez folderu"
 
-#: build/index.js:19
-msgid "Create your first folder"
-msgstr "Utwórz pierwszy folder"
-
-#: build/index.js:19
+#: build/index.js:21
+#: build/index.js:32
 msgid "No folders found."
 msgstr "Nie znaleziono folderów."
 
 #. translators: %d: number of folders.
-#: build/index.js:21
+#: build/index.js:23
+#, js-format
 msgid "%d folder"
 msgid_plural "%d folders"
 msgstr[0] "%d folder"
 msgstr[1] "%d foldery"
 msgstr[2] "%d folderów"
 
-#: build/index.js:21
+#: build/index.js:23
 msgid "Folder path"
 msgstr "Ścieżka folderu"
 
 #. translators: %d: number of files.
-#: build/index.js:22
+#: build/index.js:24
+#, js-format
 msgid "%d more file is in subfolders."
 msgid_plural "%d more files are in subfolders."
 msgstr[0] "Jeszcze %d plik jest w podfolderach."
 msgstr[1] "Jeszcze %d pliki są w podfolderach."
 msgstr[2] "Jeszcze %d plików jest w podfolderach."
 
-#: build/index.js:22
+#: build/index.js:24
 msgid "Show them here"
 msgstr "Pokaż je tutaj"
 
 #. translators: %d: number of folders.
-#: build/index.js:24
+#: build/index.js:26
+#, js-format
 msgid "%d subfolder"
 msgid_plural "%d subfolders"
 msgstr[0] "%d podfolder"
@@ -326,118 +351,123 @@ msgstr[1] "%d podfoldery"
 msgstr[2] "%d podfolderów"
 
 #. translators: %s: parent folder name.
-#: build/index.js:25
+#: build/index.js:27
+#, js-format
 msgid "Move them up to “%s”"
 msgstr "Przenieś je wyżej, do „%s”"
 
-#: build/index.js:25
+#: build/index.js:27
 msgid "Keep them in the library, without a folder"
 msgstr "Zostaw je w bibliotece, bez folderu"
 
-#: build/index.js:25
+#: build/index.js:27
 msgid "Move them to another folder"
 msgstr "Przenieś je do innego folderu"
 
-#: build/index.js:25
+#: build/index.js:27
 msgid "Delete the files permanently"
 msgstr "Usuń pliki na stałe"
 
 #. translators: %s: folder name.
-#: build/index.js:26
+#: build/index.js:28
+#, js-format
 msgid "Delete “%s”?"
 msgstr "Usunąć „%s”?"
 
 #. translators: 1: folder name, 2: e.g. "12 files, 2 subfolders".
-#: build/index.js:27
+#: build/index.js:29
+#, js-format
 msgid "“%1$s” holds %2$s. The folder and its subfolders will be removed. What should happen to the files?"
 msgstr "Folder „%1$s” zawiera: %2$s. Folder i jego podfoldery zostaną usunięte. Co zrobić z plikami?"
 
-#: build/index.js:27
+#: build/index.js:29
 msgid "Files"
 msgstr "Pliki"
 
+#: includes/admin.php:158
 #: includes/download.php:63
-#: build/index.js:27
+#: build/index.js:29
+#: build/index.js:32
 msgid "Folder"
 msgstr "Folder"
 
-#: build/index.js:27
+#: build/index.js:29
 msgid "— Choose a folder —"
 msgstr "— Wybierz folder —"
 
-#: build/index.js:27
+#: build/index.js:29
 msgid "The files are removed from the whole library, including other folders and any posts that use them. This cannot be undone."
 msgstr "Pliki zostaną usunięte z całej biblioteki, także z innych folderów i ze wszystkich wpisów, które ich używają. Tej operacji nie można cofnąć."
 
-#: build/index.js:27
+#: build/index.js:29
+#: build/index.js:33
 msgid "Cancel"
 msgstr "Anuluj"
 
 #. translators: %d: number of files.
-#: build/index.js:28
+#: build/index.js:30
+#, js-format
 msgid "Delete folder and %d file"
 msgid_plural "Delete folder and %d files"
 msgstr[0] "Usuń folder i %d plik"
 msgstr[1] "Usuń folder i %d pliki"
 msgstr[2] "Usuń folder i %d plików"
 
-#: build/index.js:28
+#: build/index.js:30
 msgid "Delete folder"
 msgstr "Usuń folder"
 
-#. Plugin URI of the plugin
-#: isudev-media-directory.php
-msgid "https://github.com/IsuDevelopment/wp-media-directory"
-msgstr "https://github.com/IsuDevelopment/wp-media-directory"
-
-#: includes/import.php:238
+#: includes/import.php:265
 msgid "Untitled folder"
 msgstr "Folder bez nazwy"
 
 #. translators: %s: plugin name.
-#: includes/import.php:338
+#: includes/import.php:365
+#, php-format
 msgid "Deactivate %s before deleting its folder data."
 msgstr "Dezaktywuj %s przed usunięciem jego danych folderów."
 
 #. translators: %s: plugin name.
-#: includes/import.php:374
+#: includes/import.php:401
+#, php-format
 msgid "%s is active next to Media Directory, so the Media Library shows two folder sidebars. Import its folders, then deactivate it."
 msgstr "%s jest aktywny obok Media Directory, więc biblioteka mediów pokazuje dwa panele folderów. Zaimportuj jego foldery, a potem go dezaktywuj."
 
 #. translators: %s: plugin name.
-#: includes/import.php:384
+#: includes/import.php:411
+#, php-format
 msgid "Deactivate %s"
 msgstr "Dezaktywuj %s"
 
-#: includes/permissions.php:42
+#: includes/permissions.php:48
 msgid "See folders"
 msgstr "Widzi foldery"
 
-#: includes/permissions.php:43
+#: includes/permissions.php:49
 msgid "Folder tree, filtering by folder"
 msgstr "Drzewo folderów, filtrowanie po folderze"
 
-#: includes/permissions.php:46
+#: includes/permissions.php:52
 msgid "Organize files"
 msgstr "Porządkuje pliki"
 
-#: includes/permissions.php:47
+#: includes/permissions.php:53
 msgid "Move files between folders, upload into a folder"
 msgstr "Przenosi pliki między folderami, wgrywa do folderu"
 
-#: includes/permissions.php:50
+#: includes/permissions.php:56
 msgid "Create and rename"
 msgstr "Tworzy i zmienia nazwy"
 
-#: includes/permissions.php:51
+#: includes/permissions.php:57
 msgid "Create, rename and move folders"
 msgstr "Tworzy, zmienia nazwy i przenosi foldery"
 
-#: includes/permissions.php:54
+#: includes/permissions.php:60
 msgid "Delete folders"
 msgstr "Usuwa foldery"
 
-#: includes/permissions.php:55
+#: includes/permissions.php:61
 msgid "Delete folders that hold files or subfolders"
 msgstr "Usuwa foldery z plikami lub podfolderami"
 
@@ -489,6 +519,7 @@ msgstr "Scal z moimi folderami"
 
 #. translators: %d: number of folders.
 #: includes/settings.php:532
+#, php-format
 msgid "%d top-level folder has the same name as one of yours and will be combined with it."
 msgid_plural "%d top-level folders have the same name as yours and will be combined with them."
 msgstr[0] "%d folder najwyższego poziomu ma taką samą nazwę jak jeden z Twoich i zostanie z nim połączony."
@@ -501,6 +532,7 @@ msgstr "Foldery o tej samej nazwie w tym samym miejscu zostaną połączone."
 
 #. translators: %s: plugin name.
 #: includes/settings.php:549
+#, php-format
 msgid "Put everything in a new folder “%s”"
 msgstr "Umieść wszystko w nowym folderze „%s”"
 
@@ -509,30 +541,34 @@ msgid "Also copy HappyFiles folder access per role to Permissions"
 msgstr "Skopiuj też dostęp do folderów HappyFiles dla ról do Uprawnień"
 
 #. translators: %s: plugin name.
-#: includes/settings.php:579
+#: includes/settings.php:580
+#, php-format
 msgid "After importing you can delete %s’s folder data from the database. Files stay in the library; only that plugin’s folders and assignments are removed. This cannot be undone."
 msgstr "Po imporcie możesz usunąć z bazy dane folderów wtyczki %s. Pliki zostają w bibliotece; znikają tylko foldery i przypisania tej wtyczki. Tej operacji nie można cofnąć."
 
 #. translators: %s: plugin name.
-#: includes/settings.php:591
+#: includes/settings.php:592
+#, php-format
 msgid "Deactivate %s first."
 msgstr "Najpierw dezaktywuj %s."
 
-#: includes/settings.php:601
+#: includes/settings.php:602
 msgid "I understand this cannot be undone"
 msgstr "Rozumiem, że tego nie można cofnąć"
 
 #. translators: %s: plugin name.
-#: includes/settings.php:608
+#: includes/settings.php:609
+#, php-format
 msgid "Delete %s folder data"
 msgstr "Usuń dane folderów %s"
 
-#: includes/settings.php:640
+#: includes/settings.php:642
 msgid "Unknown import source."
 msgstr "Nieznane źródło importu."
 
 #. translators: %d: number of roles.
-#: includes/settings.php:673
+#: includes/settings.php:675
+#, php-format
 msgid "Folder access copied for %d role."
 msgid_plural "Folder access copied for %d roles."
 msgstr[0] "Skopiowano dostęp do folderów dla %d roli."
@@ -540,29 +576,33 @@ msgstr[1] "Skopiowano dostęp do folderów dla %d ról."
 msgstr[2] "Skopiowano dostęp do folderów dla %d ról."
 
 #. translators: %d: number of users.
-#: includes/settings.php:680
+#: includes/settings.php:682
+#, php-format
 msgid "%d user had personal HappyFiles access; personal settings are not supported, so they now follow their role."
 msgid_plural "%d users had personal HappyFiles access; personal settings are not supported, so they now follow their role."
 msgstr[0] "%d użytkownik miał własny dostęp w HappyFiles; ustawienia indywidualne nie są obsługiwane, więc teraz obowiązuje go jego rola."
 msgstr[1] "%d użytkowników miało własny dostęp w HappyFiles; ustawienia indywidualne nie są obsługiwane, więc teraz obowiązują ich ich role."
 msgstr[2] "%d użytkowników miało własny dostęp w HappyFiles; ustawienia indywidualne nie są obsługiwane, więc teraz obowiązują ich ich role."
 
-#: includes/settings.php:701
+#: includes/settings.php:703
 msgid "Nothing was deleted: please tick the confirmation box."
 msgstr "Nic nie usunięto: zaznacz pole potwierdzenia."
 
 #. translators: %s: plugin name.
-#: includes/settings.php:712
+#: includes/settings.php:714
+#, php-format
 msgid "%s folder data deleted."
 msgstr "Usunięto dane folderów %s."
 
 #. translators: 1: number of folders, 2: number of files, 3: number of folders already imported.
 #: includes/settings.php:503
+#, php-format
 msgid "Folders: %1$d · Files in them: %2$d · Already imported: %3$d"
 msgstr "Folderów: %1$d · Plików w nich: %2$d · Już zaimportowanych: %3$d"
 
 #. translators: 1: plugin name, 2: folders created, 3: folders reused, 4: files filed.
-#: includes/settings.php:662
+#: includes/settings.php:664
+#, php-format
 msgid "Imported from %1$s. Folders created: %2$d · Existing folders reused: %3$d · Files filed: %4$d."
 msgstr "Zaimportowano z %1$s. Utworzone foldery: %2$d · Wykorzystane istniejące: %3$d · Przypisane pliki: %4$d."
 
@@ -575,7 +615,7 @@ msgid "Also switchable with the toggle above the folder tree."
 msgstr "Można to też przełączać przełącznikiem nad drzewem folderów."
 
 #: includes/settings.php:53
-#: build/index.js:18
+#: build/index.js:19
 msgid "Show subfolders above the files"
 msgstr "Pokazuj podfoldery nad plikami"
 
@@ -584,7 +624,7 @@ msgid "Breadcrumb tiles for the folders inside the open folder, with a “New fo
 msgstr "Kafelki folderów znajdujących się w otwartym folderze, z kafelkiem „Nowy folder”."
 
 #: includes/settings.php:58
-#: build/index.js:18
+#: build/index.js:19
 msgid "Open the current folder in the tree"
 msgstr "Otwieraj bieżący folder w drzewie"
 
@@ -593,7 +633,7 @@ msgid "Expands the tree to the folder you open from a tile or the breadcrumb."
 msgstr "Rozwija drzewo do folderu otwartego z kafelka lub ścieżki."
 
 #: includes/settings.php:63
-#: build/index.js:18
+#: build/index.js:19
 msgid "Remember the last folder separately for each content type"
 msgstr "Zapamiętuj ostatni folder osobno dla każdego typu treści"
 
@@ -613,93 +653,94 @@ msgstr "Jak zachowują się foldery dla użytkowników, którzy nie zmienili teg
 msgid "On"
 msgstr "Włączone"
 
-#: build/index.js:18
+#: build/index.js:19
 msgid "View options"
 msgstr "Opcje widoku"
 
-#: build/index.js:18
+#: build/index.js:20
 msgid "Expand all folders"
 msgstr "Rozwiń wszystkie foldery"
 
-#: build/index.js:18
+#: build/index.js:20
 msgid "Collapse all folders"
 msgstr "Zwiń wszystkie foldery"
 
-#: build/index.js:18
+#: build/index.js:20
 msgid "Folder tools"
 msgstr "Narzędzia folderów"
 
-#: build/index.js:21
+#: build/index.js:23
 msgid "Files from subfolders"
 msgstr "Pliki z podfolderów"
 
-#: includes/rest.php:332
+#: includes/rest.php:322
 msgid "That is not a valid color."
 msgstr "To nie jest prawidłowy kolor."
 
 #. translators: %s: folder name.
-#: build/index.js:17
+#: build/index.js:18
+#, js-format
 msgid "Changed the color of “%s” back."
 msgstr "Przywrócono poprzedni kolor folderu „%s”."
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Red"
 msgstr "Czerwony"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Yellow"
 msgstr "Żółty"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Green"
 msgstr "Zielony"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Teal"
 msgstr "Morski"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Blue"
 msgstr "Niebieski"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Light blue"
 msgstr "Jasnoniebieski"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Purple"
 msgstr "Fioletowy"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Pink"
 msgstr "Różowy"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Brown"
 msgstr "Brązowy"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Gray"
 msgstr "Szary"
 
-#: build/index.js:16
+#: build/index.js:17
 msgid "Dark gray"
 msgstr "Ciemnoszary"
 
-#: build/index.js:18
 #: build/index.js:19
+#: build/index.js:21
 msgid "Change color"
 msgstr "Zmień kolor"
 
-#: build/index.js:19
+#: build/index.js:20
 msgid "Hide folders"
 msgstr "Ukryj foldery"
 
-#: build/index.js:21
+#: build/index.js:23
 msgid "Show folders"
 msgstr "Pokaż foldery"
 
@@ -715,11 +756,80 @@ msgstr "Nie udało się utworzyć pliku ZIP."
 msgid "There are no files in this folder to download."
 msgstr "W tym folderze nie ma plików do pobrania."
 
-#: build/index.js:18
 #: build/index.js:19
+#: build/index.js:21
 msgid "Download"
 msgstr "Pobierz"
 
-#: includes/admin.php:189
+#: includes/admin.php:267
 msgid "Upload to folder"
 msgstr "Prześlij do folderu"
+
+#. Plugin URI of the plugin
+#: isudev-media-directory.php
+msgid "https://isudev.com/plugins/media-directory/"
+msgstr "https://isudev.com/plugins/media-directory/"
+
+#: build/index.js:19
+#: build/index.js:21
+msgid "Move to…"
+msgstr "Przenieś do…"
+
+#: build/index.js:20
+msgid "Create a folder, then drag files onto it. Addresses of your files do not change."
+msgstr "Utwórz folder, a potem przeciągnij na niego pliki. Adresy plików się nie zmienią."
+
+#. translators: %s: plugin name.
+#: build/index.js:21
+#, js-format
+msgid "Import your folders from %s"
+msgstr "Zaimportuj swoje foldery z %s"
+
+#: build/index.js:21
+msgid "There are no folders yet."
+msgstr "Nie ma jeszcze folderów."
+
+#: build/index.js:23
+msgid "This folder is empty. Open “All files” and drag files onto the folder."
+msgstr "Ten folder jest pusty. Otwórz „Wszystkie pliki” i przeciągnij pliki na folder."
+
+#: build/index.js:23
+msgid "This folder is empty. Drop files from your computer here, or open “All files” and drag files onto the folder."
+msgstr "Ten folder jest pusty. Upuść tu pliki z komputera albo otwórz „Wszystkie pliki” i przeciągnij pliki na folder."
+
+#: build/index.js:24
+msgid "Folder:"
+msgstr "Folder:"
+
+#: build/index.js:24
+#: build/index.js:33
+msgid "Move"
+msgstr "Przenieś"
+
+#: build/index.js:24
+#: build/index.js:33
+msgid "Move to folder"
+msgstr "Przenieś do folderu"
+
+#. translators: %s: folder name.
+#: build/index.js:31
+#, js-format
+msgid "Move “%s”"
+msgstr "Przenieś „%s”"
+
+#. translators: %d: number of files.
+#: build/index.js:32
+#, js-format
+msgid "Move %d file"
+msgid_plural "Move %d files"
+msgstr[0] "Przenieś %d plik"
+msgstr[1] "Przenieś %d pliki"
+msgstr[2] "Przenieś %d plików"
+
+#: build/index.js:32
+msgid "Top level"
+msgstr "Najwyższy poziom"
+
+#: build/index.js:33
+msgid "Tick the files you want to move first."
+msgstr "Najpierw zaznacz pliki, które chcesz przenieść."

@@ -11,6 +11,7 @@ namespace IsuDevMediaDirectory\Admin;
 
 use IsuDevMediaDirectory\Download;
 use IsuDevMediaDirectory\Folders;
+use IsuDevMediaDirectory\Import;
 use IsuDevMediaDirectory\Permissions;
 use IsuDevMediaDirectory\Query;
 use IsuDevMediaDirectory\REST;
@@ -23,6 +24,7 @@ use const IsuDevMediaDirectory\URL;
 defined( 'ABSPATH' ) || exit;
 
 const HANDLE = 'isudev-media-directory';
+const COLUMN = 'imd_folder';
 
 /**
  * Hook everything.
@@ -33,6 +35,8 @@ function boot(): void {
 	add_action( 'wp_enqueue_media', __NAMESPACE__ . '\\enqueue' );
 	add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_library' );
 	add_filter( 'wp_prepare_attachment_for_js', __NAMESPACE__ . '\\attachment_json', 10, 2 );
+	add_filter( 'manage_media_columns', __NAMESPACE__ . '\\add_folder_column' );
+	add_action( 'manage_media_custom_column', __NAMESPACE__ . '\\folder_column', 10, 2 );
 	add_action( 'add_attachment', __NAMESPACE__ . '\\file_upload' );
 	add_action( 'pre-upload-ui', __NAMESPACE__ . '\\upload_folder_field' );
 	add_action( 'delete_attachment', __NAMESPACE__ . '\\forget_attachment' );
@@ -93,6 +97,9 @@ function enqueue(): void {
 	$folder     = isset( $_GET[ Query\FOLDER_VAR ] ) ? Query\parse_folder( sanitize_key( wp_unslash( $_GET[ Query\FOLDER_VAR ] ) ) ) : null;
 	// phpcs:enable
 
+	// First run: point to folders another plugin left behind.
+	$import_from = ! Folders\all() && current_user_can( 'manage_options' ) ? Import\first_with_folders() : '';
+
 	wp_add_inline_script(
 		HANDLE,
 		'window.isudevMediaDirectory = ' . wp_json_encode(
@@ -108,6 +115,8 @@ function enqueue(): void {
 				'nestedVar'  => Query\NESTED_VAR,
 				'settings'   => current_user_can( 'manage_options' ) ? admin_url( 'upload.php?page=' . Settings\PAGE ) : '',
 				'libraryUrl' => admin_url( 'upload.php' ),
+				'importFrom' => $import_from,
+				'importUrl'  => $import_from ? Settings\tab_url( 'import' ) : '',
 				'download'   => Download\available() ? Download\base_url() : '',
 			),
 			JSON_HEX_TAG // A folder name may hold "<!--<script>".
@@ -127,6 +136,72 @@ function attachment_json( array $response, WP_Post $attachment ): array {
 	$response['imdFolders'] = Query\folders_of( array( $attachment->ID ) )[ $attachment->ID ] ?? array();
 
 	return $response;
+}
+
+/**
+ * "Folder" column in the list view, after the file name.
+ *
+ * @param array<string, string> $columns Columns.
+ * @return array<string, string>
+ */
+function add_folder_column( $columns ) {
+	if ( ! Permissions\can( Permissions\VIEW ) ) {
+		return $columns;
+	}
+
+	$with_folder = array();
+
+	foreach ( (array) $columns as $key => $label ) {
+		$with_folder[ $key ] = $label;
+
+		if ( 'title' === $key ) {
+			$with_folder[ COLUMN ] = __( 'Folder', 'isudev-media-directory' );
+		}
+	}
+
+	return $with_folder;
+}
+
+/**
+ * Folders of a file, as links that open them.
+ *
+ * @param string $column        Column.
+ * @param int    $attachment_id Attachment.
+ * @return void
+ */
+function folder_column( $column, $attachment_id ): void {
+	if ( COLUMN !== $column ) {
+		return;
+	}
+
+	$all   = array_column( Folders\all(), null, 'id' );
+	$links = array();
+
+	foreach ( Query\folders_of( array( (int) $attachment_id ) )[ (int) $attachment_id ] ?? array() as $id ) {
+		$path   = array();
+		$folder = $all[ $id ] ?? null;
+
+		// A folder already on the path would be a parent loop.
+		while ( $folder && ! isset( $path[ $folder['id'] ] ) ) {
+			$path   = array( $folder['id'] => $folder['name'] ) + $path;
+			$folder = $all[ $folder['parent'] ] ?? null;
+		}
+
+		if ( $path ) {
+			$links[] = sprintf(
+				'<a href="%s" title="%s">%s</a>',
+				esc_url( add_query_arg( Query\FOLDER_VAR, $id, admin_url( 'upload.php?mode=list' ) ) ),
+				esc_attr( implode( ' / ', $path ) ),
+				esc_html( end( $path ) )
+			);
+		}
+	}
+
+	if ( $links ) {
+		echo implode( ', ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+	} else {
+		echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . esc_html__( 'Not in a folder', 'isudev-media-directory' ) . '</span>';
+	}
 }
 
 /**

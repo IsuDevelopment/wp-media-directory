@@ -25,6 +25,9 @@ defined( 'ABSPATH' ) || exit;
 const REPOSITORY = 'https://github.com/IsuDevelopment/wp-media-directory-releases/';
 const SLUG       = 'isudev-media-directory';
 
+// The zip release.yml attaches to every release.
+const ASSET_PATTERN = '/^isudev-media-directory-[\d.]+\.zip$/';
+
 /**
  * Start the update checker when this install should self-update.
  *
@@ -45,12 +48,35 @@ function boot( string $plugin_file ): void {
 		return;
 	}
 
-	$checker = PucFactory::buildUpdateChecker( REPOSITORY, $plugin_file, SLUG );
-	$api     = $checker->getVcsApi();
+	configure( PucFactory::buildUpdateChecker( REPOSITORY, $plugin_file, SLUG ) );
+}
 
-	// Install the built zip attached to the release, not GitHub's source archive. Checked by
-	// method: PUC exposes its API classes under a version-specific namespace.
+/**
+ * Only ever install the built zip attached to a release, never GitHub's source
+ * archive: the releases repository holds only a README, so that archive would
+ * wipe the plugin. A release without the zip means "no update".
+ *
+ * @param object $checker Plugin update checker.
+ * @return void
+ */
+function configure( object $checker ): void {
+	$api = $checker->getVcsApi();
+
+	// Checked by method: PUC exposes its API classes under a version-specific namespace.
 	if ( method_exists( $api, 'enableReleaseAssets' ) ) {
-		$api->enableReleaseAssets();
+		$api->enableReleaseAssets( ASSET_PATTERN, $api::REQUIRE_RELEASE_ASSETS );
 	}
+
+	$checker->addFilter( 'vcs_update_detection_strategies', __NAMESPACE__ . '\\only_releases' );
+}
+
+/**
+ * Look for updates in releases only. Without this PUC falls back from a release
+ * with no zip to the tag's source archive.
+ *
+ * @param array<string, callable> $strategies PUC strategies, by name.
+ * @return array<string, callable>
+ */
+function only_releases( array $strategies ): array {
+	return array_intersect_key( $strategies, array( 'latest_release' => true ) );
 }

@@ -75,6 +75,18 @@ function sources(): array {
 				'drop'        => array( 'realmedialibrary', 'realmedialibrary_posts', 'realmedialibrary_meta', 'realmedialibrary_tmp' ),
 			)
 		),
+		new Table_Source(
+			array(
+				'slug'        => 'catfolders',
+				'name'        => 'CatFolders',
+				'patterns'    => array( '/^CatFolders\b/i' ),
+				'folders'     => 'catfolders',
+				'folder_cols' => array( 'id', 'title', 'parent' ),
+				'items'       => 'catfolders_posts',
+				'item_cols'   => array( 'folder_id', 'post_id' ),
+				'drop'        => array( 'catfolders', 'catfolders_posts' ),
+			)
+		),
 		new Taxonomy_Source( 'folders', 'Folders (Premio)', 'media_folder', array( '/^Folders$/i' ) ),
 		new Taxonomy_Source( 'enhanced-media-library', 'Enhanced Media Library', 'media_category', array( '/^Enhanced Media Library\b/i' ) ),
 		new Taxonomy_Source( 'wp-media-folder', 'WP Media Folder', 'wpmf-category', array( '/^WP Media Folder\b/i' ), array( 'wp-media-folder-root' ) ),
@@ -107,6 +119,21 @@ function sources(): array {
  */
 function source( string $slug ): ?Source {
 	return sources()[ $slug ] ?? null;
+}
+
+/**
+ * Name of the first plugin with folders to import, '' when there is none.
+ *
+ * @return string
+ */
+function first_with_folders(): string {
+	foreach ( sources() as $source ) {
+		if ( $source->folders() ) {
+			return $source->name();
+		}
+	}
+
+	return '';
 }
 
 /**

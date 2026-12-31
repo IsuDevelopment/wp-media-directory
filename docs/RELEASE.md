@@ -35,7 +35,11 @@ Runs on a push to `main` that touches `isudev-media-directory.php`, or manually:
 ## Self-updates on client sites
 
 `includes/updater.php` boots Plugin Update Checker v5 against the GitHub
-releases of the public releases repository (`enableReleaseAssets()` — installs the zip, not the source archive).
+releases of the public releases repository (`Updater\configure()`). From 0.5.0 a release without
+`isudev-media-directory-<version>.zip` **as an asset** means "no update"; a link
+in the description is not an asset. Sites on ≤ 0.4.5 have no such guard: they
+fall back to the source archive (only a README) and lose the plugin's files, so
+never publish a release there without the zip.
 It runs only when all hold:
 
 - wp-admin or cron (never the front end);

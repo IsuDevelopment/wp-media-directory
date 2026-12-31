@@ -83,6 +83,17 @@ window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bub
 Check counts in `.imd-tree` innerText and the snackbar `.imd-notices` text
 before and after.
 
+### Move without dragging
+
+1. Grid: Bulk select, tick two files, “Move to folder”, pick a folder, Move.
+   Counts change, select mode ends, Undo puts them back.
+2. List: tick two rows, Bulk actions → “Move to folder” → Apply. The dialog
+   opens (no page load), the Folder column follows. With nothing ticked a notice
+   asks to tick files first.
+3. Open a file: “Folder: … Move” in the details; after a move the line changes
+   and the focus stays on “Move”. Text typed in the fields is kept.
+4. Folder menu → “Move to…”: the folder itself and its subfolders are not offered.
+
 ### Upload lands in the folder picked at drop time
 
 In a modal (`wp.media({ multiple: 'add' }).open()`): `imdView.setFolder(X)`,

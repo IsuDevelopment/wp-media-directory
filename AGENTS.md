@@ -258,7 +258,6 @@ npm run test:i18n
 - REST uploads (dropping a file straight onto an Image block, `/wp/v2/media`)
   land in “Not in a folder” — decided: the editor has no folder context, and
   guessing one misfiles (the HappyFiles bug). `media-new.php` has a folder select.
-- List view reloads the page on folder change (server-rendered table).
 - "All files" shows every root folder as a tile; with many roots this pushes
   files down — collapse or hide pending a decision.
 - No folder sorting other than natural name order; no folder colours.

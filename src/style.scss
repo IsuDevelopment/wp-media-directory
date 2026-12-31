@@ -31,6 +31,29 @@ $theme-tint: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 8%, transpa
 	border-bottom: 1px solid $border;
 }
 
+.imd-panel__heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.imd-panel__new.components-button {
+	height: 28px;
+	padding: 0 8px 0 4px;
+	font-size: 12px;
+
+	svg {
+		width: 18px;
+		height: 18px;
+	}
+}
+
+.imd-panel__toolbar .imd-panel__hide {
+	margin-left: auto;
+}
+
 .imd-panel__toolbar {
 	display: flex;
 	flex-wrap: wrap;
@@ -51,14 +74,6 @@ $theme-tint: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 8%, transpa
 		width: 18px;
 		height: 18px;
 	}
-}
-
-.imd-panel__divider {
-	flex: none;
-	width: 1px;
-	height: 18px;
-	margin: 0 3px;
-	background: $border-strong;
 }
 
 .imd-panel__title {
@@ -115,6 +130,10 @@ $theme-tint: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 8%, transpa
 .imd-tree__empty {
 	padding: 8px 12px;
 	color: $muted;
+
+	p {
+		margin: 0 0 8px;
+	}
 }
 
 .imd-row {
@@ -228,13 +247,19 @@ $theme-tint: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 8%, transpa
 
 .imd-row__count {
 	flex: none;
+
+	// Lines up with the folders below, which have a menu button here.
+	.imd-tree > .imd-row & {
+		margin-right: 24px;
+	}
 	color: $muted;
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 }
 
-// Files waiting one level down while subfolders are hidden.
-.imd-row__dot {
+// Files waiting one level down while subfolders are hidden. Tripled class: core's
+// common.css positions every `[role="treeitem"] span[aria-hidden]` absolutely.
+.imd-row__dot.imd-row__dot.imd-row__dot {
 	position: static;
 	flex: none;
 	width: 6px;
@@ -511,6 +536,11 @@ $theme-tint: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 8%, transpa
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
+.imd-empty-folder {
+	margin: 0 0 12px;
+	color: $muted;
+}
+
 .imd-tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -726,6 +756,79 @@ body.imd-is-dragging .uploader-editor {
 	justify-content: flex-end;
 	gap: 8px;
 	margin-top: 24px;
+}
+
+/* -------------------------------------------------------------------------
+ * Move dialog, folder line in the file details.
+ * ---------------------------------------------------------------------- */
+
+.imd-pick {
+	max-height: min(360px, 45vh);
+	margin-top: 12px;
+	padding: 4px;
+	overflow: auto;
+	border: 1px solid $border;
+	border-radius: 2px;
+}
+
+.imd-pick__row {
+	--imd-depth: 0;
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 8px 0 calc(8px + var(--imd-depth) * 16px);
+	border-radius: 2px;
+	cursor: pointer;
+
+	&:hover {
+		background: $hover;
+	}
+
+	&.is-selected {
+		background: $theme;
+		color: #fff;
+	}
+
+	&.is-disabled {
+		background: none;
+		color: $muted;
+		cursor: default;
+	}
+
+	// The whole row is the control; the radio stays for keyboard and screen readers.
+	input[type="radio"] {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	&:focus-within {
+		outline: 2px solid $theme;
+		outline-offset: 1px;
+	}
+}
+
+.imd-pick__empty {
+	margin: 8px;
+	color: $muted;
+}
+
+.imd-pick__new {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	margin-top: 8px;
+}
+
+.imd-file-folder {
+	word-wrap: break-word;
+
+	.attachment-info & .imd-file-folder__move {
+		margin-left: 4px;
+	}
 }
 
 /* -------------------------------------------------------------------------
