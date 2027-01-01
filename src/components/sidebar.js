@@ -34,6 +34,7 @@ import {
 	isExpanded,
 	renameFolder,
 	removeFolder,
+	requestMove,
 	can,
 	canDeleteFolder,
 	setExpanded,
@@ -45,6 +46,7 @@ import {
 	collapseAll,
 } from '../store';
 import { startFolder } from '../drag';
+import { matchFolders } from '../match-folders';
 import FolderColorPopover from './folder-color';
 import {
 	FolderIcon,
@@ -394,6 +396,19 @@ function FolderRow( {
 											) }
 										</MenuItem>
 										<MenuItem
+											onClick={ () => {
+												onClose();
+												requestMove( {
+													folder: folder.id,
+												} );
+											} }
+										>
+											{ __(
+												'Move to…',
+												'isudev-media-directory'
+											) }
+										</MenuItem>
+										<MenuItem
 											icon={ chevronRightSmall }
 											iconPosition="right"
 											onClick={ () => {
@@ -517,33 +532,6 @@ function NewFolderRow( { parent, depth, onDone } ) {
 	);
 }
 
-/**
- * Folder IDs matching a search, plus their ancestors so the matches stay reachable.
- *
- * @param {Object[]} folders All folders.
- * @param {string}   search  Search text.
- * @return {Set|null} Visible IDs, or null when not searching.
- */
-function matchFolders( folders, search ) {
-	const needle = search.trim().toLocaleLowerCase();
-
-	if ( ! needle ) {
-		return null;
-	}
-
-	const visible = new Set();
-
-	folders
-		.filter( ( folder ) =>
-			folder.name.toLocaleLowerCase().includes( needle )
-		)
-		.forEach( ( folder ) =>
-			getPath( folder.id ).forEach( ( item ) => visible.add( item.id ) )
-		);
-
-	return visible;
-}
-
 // The user's own behaviour preferences; site defaults live in Folder settings.
 function ViewOptions( { prefs } ) {
 	const options = [
@@ -618,6 +606,12 @@ export default function Sidebar( { view } ) {
 		( folder ) => ! filter || filter.has( folder.id )
 	);
 
+	const parents = tree.folders.filter(
+		( folder ) => getChildren( folder.id ).length
+	);
+	const hasSubfolders = parents.length > 0;
+	const anyOpen = parents.some( ( folder ) => isExpanded( folder.id ) );
+
 	function newFolder() {
 		// New folders go inside the open folder, like "New Folder" in a file manager.
 		const parent = typeof current === 'number' ? current : 0;
@@ -633,51 +627,16 @@ export default function Sidebar( { view } ) {
 	return (
 		<div className="imd-panel">
 			<div className="imd-panel__header">
-				<h2 className="imd-panel__title">
-					{ __( 'Folders', 'isudev-media-directory' ) }
-				</h2>
-				<div
-					className="imd-panel__toolbar"
-					role="toolbar"
-					aria-label={ __(
-						'Folder tools',
-						'isudev-media-directory'
-					) }
-				>
-					<Button
-						icon={ chevronUpDown }
-						size="compact"
-						label={ __(
-							'Expand all folders',
-							'isudev-media-directory'
-						) }
-						onClick={ expandAll }
-					/>
-					<Button
-						icon={ collapseAllIcon }
-						size="compact"
-						label={ __(
-							'Collapse all folders',
-							'isudev-media-directory'
-						) }
-						onClick={ collapseAll }
-					/>
-					<Button
-						icon={ nestedIcon }
-						size="compact"
-						isPressed={ nested }
-						aria-pressed={ nested }
-						label={ __(
-							'Show files from subfolders',
-							'isudev-media-directory'
-						) }
-						onClick={ () => setNested( ! nested ) }
-					/>
-					<span className="imd-panel__divider" aria-hidden="true" />
+				<div className="imd-panel__heading">
+					<h2 className="imd-panel__title">
+						{ __( 'Folders', 'isudev-media-directory' ) }
+					</h2>
 					{ can.manage && (
 						<Button
+							className="imd-panel__new"
 							icon={ plus }
 							size="compact"
+							variant="secondary"
 							label={
 								typeof current === 'number'
 									? sprintf(
@@ -688,22 +647,68 @@ export default function Sidebar( { view } ) {
 											),
 											getFolder( current )?.name
 									  )
-									: __(
-											'New folder',
-											'isudev-media-directory'
-									  )
+									: undefined
 							}
+							showTooltip={ typeof current === 'number' }
 							onClick={ newFolder }
-						/>
+						>
+							{ __( 'New folder', 'isudev-media-directory' ) }
+						</Button>
 					) }
-					<ViewOptions prefs={ prefs } />
-					<Button
-						icon={ drawerLeft }
-						size="compact"
-						label={ __( 'Hide folders', 'isudev-media-directory' ) }
-						onClick={ () => setPanelHidden( true ) }
-					/>
 				</div>
+				{ tree.folders.length > 0 && (
+					<div
+						className="imd-panel__toolbar"
+						role="toolbar"
+						aria-label={ __(
+							'Folder tools',
+							'isudev-media-directory'
+						) }
+					>
+						<Button
+							icon={ nestedIcon }
+							size="compact"
+							isPressed={ nested }
+							aria-pressed={ nested }
+							label={ __(
+								'Show files from subfolders',
+								'isudev-media-directory'
+							) }
+							onClick={ () => setNested( ! nested ) }
+						/>
+						{ hasSubfolders && (
+							<Button
+								icon={
+									anyOpen ? collapseAllIcon : chevronUpDown
+								}
+								size="compact"
+								label={
+									anyOpen
+										? __(
+												'Collapse all folders',
+												'isudev-media-directory'
+										  )
+										: __(
+												'Expand all folders',
+												'isudev-media-directory'
+										  )
+								}
+								onClick={ anyOpen ? collapseAll : expandAll }
+							/>
+						) }
+						<ViewOptions prefs={ prefs } />
+						<Button
+							className="imd-panel__hide"
+							icon={ drawerLeft }
+							size="compact"
+							label={ __(
+								'Hide folders',
+								'isudev-media-directory'
+							) }
+							onClick={ () => setPanelHidden( true ) }
+						/>
+					</div>
+				) }
 			</div>
 
 			{ tree.folders.length > 6 && (
@@ -780,18 +785,39 @@ export default function Sidebar( { view } ) {
 					/>
 				) ) }
 
-				{ can.manage &&
-					! tree.folders.length &&
-					creatingIn === undefined && (
-						<li className="imd-tree__empty" role="none">
-							<Button variant="link" onClick={ newFolder }>
-								{ __(
-									'Create your first folder',
-									'isudev-media-directory'
+				{ ! tree.folders.length && creatingIn === undefined && (
+					<li className="imd-tree__empty" role="none">
+						{ can.manage ? (
+							<>
+								<p>
+									{ __(
+										'Create a folder, then drag files onto it. Addresses of your files do not change.',
+										'isudev-media-directory'
+									) }
+								</p>
+								{ config.importFrom && (
+									<p>
+										<a href={ config.importUrl }>
+											{ sprintf(
+												/* translators: %s: plugin name. */
+												__(
+													'Import your folders from %s',
+													'isudev-media-directory'
+												),
+												config.importFrom
+											) }
+										</a>
+									</p>
 								) }
-							</Button>
-						</li>
-					) }
+							</>
+						) : (
+							__(
+								'There are no folders yet.',
+								'isudev-media-directory'
+							)
+						) }
+					</li>
+				) }
 
 				{ filter && ! roots.length && (
 					<li className="imd-tree__empty" role="none">

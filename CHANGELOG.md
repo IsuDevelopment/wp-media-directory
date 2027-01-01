@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 — 2026-12-31
+
+- New: move without dragging. “Move to folder” in Bulk select (grid) and in
+  Bulk actions (list), “Move” in a file's details, “Move to…” in a folder's
+  menu. The dialog has a search and can create a folder on the spot; Undo works
+  as for dragging. This also makes moving files possible on a phone.
+- New: a “Folder” column in the list view, and the folder in a file's details.
+- New: import from CatFolders.
+- The folder panel has a labelled “New folder” button; expand and collapse all
+  are one button, and switches about subfolders appear only when there are any.
+- First run: the empty panel says what to do and links to the import when
+  another plugin left folders behind. An empty folder says how to fill it.
+- Settings → Import offers to delete the other plugin's folder data only after
+  its folders were imported.
+- Fixed: imported folder names showed `&amp;` instead of `&` (FileBird).
+- Fixed: “Delete permanently” stayed enabled with nothing selected after moving
+  the selected files or opening another folder.
+- Fixed: the dot marking a folder in the tree covered the folder icon.
+- Updates: a release without the plugin's zip attached is skipped instead of
+  installing GitHub's source archive.
+
 ## 0.4.5 — 2026-12-29
 
 - Fixed on WordPress 7.2: images uploaded in Chrome into an open folder (Media

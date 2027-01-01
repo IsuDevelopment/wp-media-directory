@@ -5,6 +5,7 @@
  * media modal, so patching it once covers all of them.
  */
 import { createRoot } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 import Sidebar from './components/sidebar';
 import ContentHeader from './components/content-header';
@@ -22,10 +23,12 @@ import {
 	normalizeFolder,
 	refresh,
 	rememberFolder,
+	requestMove,
 	subscribe,
 } from './store';
 import { createView, folderProps, getActiveView, setActiveView } from './view';
 import { startFiles } from './drag';
+import { showFolders } from './file-folder';
 import fitPanel from './fit-panel';
 import { stampUploads } from './upload-stamp';
 
@@ -160,7 +163,56 @@ const attachmentRender = Attachment.prototype.render;
 
 Attachment.prototype.initialize = function () {
 	attachmentInit.apply( this, arguments );
-	this.listenTo( this.model, 'change:imdFolders', this.render );
+	// Rendering the details again would drop text being typed there.
+	this.listenTo( this.model, 'change:imdFolders', () =>
+		this.$el.is( DETAILS ) ? showFolderLine( this ) : this.render()
+	);
+};
+
+// The details of one file: modal sidebar and the library's details dialog.
+const DETAILS = '.attachment-details';
+
+/**
+ * "Folder: Clients / Smith — Move" in the details of a file.
+ *
+ * @param {Object} view Attachment.Details view.
+ */
+function showFolderLine( view ) {
+	const id = view.model.get( 'id' );
+	const place = view.el.querySelector(
+		'.attachment-info > .details, .attachment-info .details'
+	);
+
+	if ( ! place || ! id ) {
+		return;
+	}
+
+	showFolders(
+		place,
+		( view.model.get( 'imdFolders' ) || [] )
+			.filter( ( folder ) => getFolder( folder ) )
+			.map( ( folder ) =>
+				getPath( folder )
+					.map( ( item ) => item.name )
+					.join( ' / ' )
+			),
+		can.organize
+			? () =>
+					requestMove( {
+						ids: [ id ],
+						from: getActiveView()?.getFolder() ?? ALL,
+					} )
+			: null
+	);
+}
+
+const { Details } = Attachment;
+const detailsRender = Details.prototype.render;
+
+Details.prototype.render = function () {
+	detailsRender.apply( this, arguments );
+	showFolderLine( this );
+	return this;
 };
 
 /**
@@ -295,6 +347,8 @@ function removeFromGrid( browser, models ) {
 	const hasMore = !! query?.hasMore?.();
 
 	browser.options.selection?.remove( models );
+	// Bulk buttons only re-check the selection on this event.
+	browser.controller.trigger( 'selection:toggle' );
 	query?.remove( models );
 	collection.remove( models );
 
@@ -336,6 +390,7 @@ function createBrowserView( browser, kind, initial ) {
 	const clearSelection = () => {
 		if ( kind === 'grid' ) {
 			browser.options.selection?.reset();
+			browser.controller.trigger( 'selection:toggle' );
 		}
 	};
 
@@ -461,6 +516,49 @@ function scrollWrapper( browser ) {
 	browser.$el.addClass( 'imd-scroll-wrapper' );
 }
 
+/**
+ * "Move to folder" next to "Delete permanently" in bulk select.
+ *
+ * @param {Object} browser AttachmentsBrowser of the library grid.
+ */
+function addMoveButton( browser ) {
+	const { controller, toolbar } = browser;
+	const button = new media.view.Button( {
+		text: __( 'Move to folder', 'isudev-media-directory' ),
+		style: 'primary',
+		size: '',
+		disabled: true,
+		controller,
+		priority: -85, // Before core's delete button (-80).
+		click() {
+			requestMove( {
+				ids: controller.state().get( 'selection' ).pluck( 'id' ),
+				from: browser.imdView.getFolder(),
+				// Leaves bulk select, like core after deleting.
+				onDone: () => controller.trigger( 'selection:action:done' ),
+			} );
+		},
+	} );
+	const update = () => {
+		button.model.set(
+			'disabled',
+			! controller.state().get( 'selection' ).length
+		);
+		button.$el
+			.addClass( 'imd-move-button' )
+			.toggleClass( 'hidden', ! controller.isModeActive( 'select' ) );
+	};
+
+	toolbar.set( 'imdMoveButton', button.render() );
+	button.listenTo(
+		controller,
+		'selection:toggle select:activate select:deactivate',
+		update
+	);
+	button.listenTo( button.model, 'change', update );
+	update();
+}
+
 const Browser = media.view.AttachmentsBrowser;
 const browserInit = Browser.prototype.initialize;
 const browserDispose = Browser.prototype.dispose;
@@ -506,6 +604,8 @@ Browser.prototype.initialize = function () {
 
 	if ( view.kind === 'modal' ) {
 		scrollWrapper( this );
+	} else if ( can.organize ) {
+		addMoveButton( this );
 	}
 
 	// Uploads go to the folder of the view the pointer is in.

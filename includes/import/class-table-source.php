@@ -102,7 +102,8 @@ class Table_Source extends Source {
 
 		foreach ( (array) $rows as $row ) {
 			$folders[ (string) (int) $row[0] ] = array(
-				'name'   => (string) $row[1],
+				// FileBird stores names HTML-escaped (“A &amp; B”).
+				'name'   => html_entity_decode( (string) $row[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 				'parent' => (int) $row[2] > 0 ? (string) (int) $row[2] : '',
 				'color'  => (string) ( $colors[ (int) $row[0] ] ?? '' ),
 			);

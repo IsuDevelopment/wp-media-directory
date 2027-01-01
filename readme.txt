@@ -4,7 +4,7 @@ Tags: media library, folders, media folders, organize media, file manager
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.5
+Stable tag: 0.5.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,12 +22,13 @@ Folders are virtual: files never move on disk and their URLs never change.
 * **Show files from subfolders**: a parent folder shows everything below it, and each file says which folder it lives in.
 * **Breadcrumb and subfolder tiles** above the files, so a folder never looks empty while its subfolders hold files.
 * **Drag and drop** files, or a whole selection, onto a folder, a tile or the breadcrumb. Hold Option / Alt to keep them in their current folder as well.
+* **Move without dragging**: select files and press "Move to folder", in the grid, in the list or on a phone.
 * **Undo everything** with Cmd+Z / Ctrl+Z or the Undo button in the notice: moving files, creating, renaming, moving and deleting folders.
 * **Uploads go into the open folder**. On Media → Add Media File, pick the folder in "Upload to folder".
 * **Folder colors**, rename, move and delete from the right-click menu.
 * **Download a folder** as a ZIP with its original files; subfolders become folders in the ZIP.
 * **Permissions per role**: who can see folders, organize files, create and delete folders.
-* **Import** from HappyFiles, FileBird, Real Media Library, Folders, Enhanced Media Library, WP Media Folder and Wicked Folders. The other plugin's data is never changed.
+* **Import** from HappyFiles, FileBird, Real Media Library, CatFolders, Folders, Enhanced Media Library, WP Media Folder and Wicked Folders. The other plugin's data is never changed.
 * **Remembers where you were**: the last open folder, open branches of the tree and your view options.
 * **WP-CLI**: `wp media-directory list`, `import`, `cleanup`, `permissions`.
 * Translated into Polish, German and Norwegian (Bokmål).
@@ -50,7 +51,7 @@ No. Folders are virtual. Files stay where WordPress put them and their URLs neve
 
 = Can I switch from another media folders plugin? =
 
-Yes. Media → Folder settings → Import copies folders and file assignments from HappyFiles, FileBird, Real Media Library, Folders, Enhanced Media Library, WP Media Folder and Wicked Folders. It works with that plugin deactivated and never changes its data.
+Yes. Media → Folder settings → Import copies folders and file assignments from HappyFiles, FileBird, Real Media Library, CatFolders, Folders, Enhanced Media Library, WP Media Folder and Wicked Folders. It works with that plugin deactivated and never changes its data.
 
 = Who can manage folders? =
 
@@ -72,6 +73,14 @@ It needs the PHP zip extension, which most hosts have.
 4. Importing folders from another plugin.
 
 == Changelog ==
+
+= 0.5.0 =
+* New: move files and folders without dragging, with a searchable “Move to folder” dialog. Works on phones.
+* New: a “Folder” column in the list view and the folder in every file's details.
+* New: import from CatFolders.
+* Clearer folder panel: a labelled “New folder” button and a helpful first screen.
+* Fixed: imported names keep characters such as &.
+* Safer updates: a release without the plugin's zip is skipped.
 
 = 0.4.5 =
 * Fixed on WordPress 7.2: images uploaded in Chrome go into the open folder again.

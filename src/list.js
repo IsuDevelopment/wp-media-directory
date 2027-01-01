@@ -7,6 +7,7 @@
  * list table's checkbox handlers on `body`, so swapped rows keep working.
  */
 import { createRoot } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 import Sidebar from './components/sidebar';
 import ContentHeader from './components/content-header';
@@ -17,11 +18,15 @@ import {
 	getState,
 	isVisibleIn,
 	normalizeFolder,
+	notify,
+	requestMove,
 } from './store';
 import { createView, folderProps } from './view';
 import { startFiles } from './drag';
 import fitPanel from './fit-panel';
 import { swapTable } from './list-swap';
+
+const BULK_MOVE = 'imd-move';
 
 /**
  * The list URL for a folder; changing folder starts again at page 1.
@@ -83,6 +88,68 @@ function makeRowsDraggable( form ) {
 	form.querySelectorAll( '#the-list tr[id^="post-"]' ).forEach( ( row ) => {
 		row.draggable = can.organize;
 	} );
+}
+
+/**
+ * IDs of the ticked rows.
+ *
+ * @param {HTMLFormElement} form List form.
+ * @return {number[]} Attachment IDs.
+ */
+function checkedIds( form ) {
+	return Array.from(
+		form.querySelectorAll( '#the-list input[name="media[]"]:checked' )
+	).map( ( input ) => Number( input.value ) );
+}
+
+/**
+ * "Move to folder" in both "Bulk actions" menus. Only the dialog can say which
+ * folder, so the option is added here and the form is never sent with it.
+ *
+ * @param {HTMLFormElement} form List form.
+ * @param {Object}          view View.
+ */
+function addBulkMove( form, view ) {
+	form.querySelectorAll( '.bulkactions select' ).forEach( ( select ) =>
+		select.options[ 0 ]?.after(
+			new window.Option(
+				__( 'Move to folder', 'isudev-media-directory' ),
+				BULK_MOVE
+			)
+		)
+	);
+
+	// Capture: before core's handlers, which would send the form.
+	form.addEventListener(
+		'click',
+		( event ) => {
+			const button = event.target.closest?.( '#doaction, #doaction2' );
+			const select = button
+				?.closest( '.bulkactions' )
+				?.querySelector( 'select' );
+
+			if ( select?.value !== BULK_MOVE ) {
+				return;
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+
+			const ids = checkedIds( form );
+
+			if ( ids.length ) {
+				requestMove( { ids, from: view.getFolder() } );
+			} else {
+				notify(
+					__(
+						'Tick the files you want to move first.',
+						'isudev-media-directory'
+					)
+				);
+			}
+		},
+		true
+	);
 }
 
 export default function bootList() {
@@ -176,14 +243,7 @@ export default function bootList() {
 		onChange: ( folder ) => go( folder, getState().nested ),
 		handlers: {
 			onNestedChange: ( nested ) => go( view.getFolder(), nested ),
-			onFiled( map, isUndo ) {
-				if ( isUndo ) {
-					reload();
-					return;
-				}
-
-				let removed = false;
-
+			onFiled( map ) {
 				Object.entries( map ).forEach( ( [ id, folders ] ) => {
 					if (
 						! isVisibleIn(
@@ -193,14 +253,11 @@ export default function bootList() {
 						)
 					) {
 						document.getElementById( `post-${ id }` )?.remove();
-						removed = true;
 					}
 				} );
 
-				// Fill the page up again and correct the item count.
-				if ( removed ) {
-					reload();
-				}
+				// Fill the page up again, correct the item count and the Folder column.
+				reload();
 			},
 			onFoldersRemoved( ids ) {
 				if ( ids.includes( view.getFolder() ) ) {
@@ -249,6 +306,10 @@ export default function bootList() {
 
 	makeRowsDraggable( form );
 
+	if ( can.organize ) {
+		addBulkMove( form, view );
+	}
+
 	// Drag rows; checked rows travel together.
 	form.addEventListener( 'dragstart', ( event ) => {
 		const row = event.target.closest?.( '#the-list tr[id^="post-"]' );
@@ -258,9 +319,7 @@ export default function bootList() {
 		}
 
 		const id = Number( row.id.replace( 'post-', '' ) );
-		const checked = Array.from(
-			form.querySelectorAll( '#the-list input[name="media[]"]:checked' )
-		).map( ( input ) => Number( input.value ) );
+		const checked = checkedIds( form );
 
 		startFiles(
 			event,

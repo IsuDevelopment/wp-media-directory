@@ -29,6 +29,7 @@ import {
 	getPath,
 	removeFolder,
 	renameFolder,
+	requestMove,
 	setNested,
 	setPanelHidden,
 	setPref,
@@ -100,6 +101,16 @@ function TileMenu( { folder, anchor, onRename, onColor, onClose } ) {
 							} }
 						>
 							{ __( 'Rename', 'isudev-media-directory' ) }
+						</MenuItem>
+					) }
+					{ can.manage && (
+						<MenuItem
+							onClick={ () => {
+								onClose();
+								requestMove( { folder: folder.id } );
+							} }
+						>
+							{ __( 'Move to…', 'isudev-media-directory' ) }
 						</MenuItem>
 					) }
 					{ can.manage && (
@@ -308,11 +319,12 @@ function NewFolderTile( { parent } ) {
  * at the right of the breadcrumb, instead of only in the ⚙ menu.
  *
  * @param {Object}  props
- * @param {Object}  props.folder Open folder.
- * @param {boolean} props.nested Files from subfolders shown.
- * @param {boolean} props.tiles  Subfolder tiles shown.
+ * @param {Object}  props.folder      Open folder.
+ * @param {boolean} props.nested      Files from subfolders shown.
+ * @param {boolean} props.tiles       Subfolder tiles shown.
+ * @param {boolean} props.panelHidden Folder panel hidden.
  */
-function HeaderActions( { folder, nested, tiles } ) {
+function HeaderActions( { folder, nested, tiles, panelHidden } ) {
 	const [ creating, setCreating ] = useState( false );
 	const subfolders = getChildren( folder.id ).length;
 
@@ -332,16 +344,20 @@ function HeaderActions( { folder, nested, tiles } ) {
 					</span>
 				</Button>
 			) }
-			<Button
-				className="imd-header-action"
-				icon={ nestedIcon }
-				isPressed={ nested }
-				aria-pressed={ nested }
-				onClick={ () => setNested( ! nested ) }
-			>
-				{ __( 'Files from subfolders', 'isudev-media-directory' ) }
-			</Button>
+			{ subfolders > 0 && (
+				<Button
+					className="imd-header-action"
+					icon={ nestedIcon }
+					isPressed={ nested }
+					aria-pressed={ nested }
+					onClick={ () => setNested( ! nested ) }
+				>
+					{ __( 'Files from subfolders', 'isudev-media-directory' ) }
+				</Button>
+			) }
+			{ /* The panel has its own "New folder" button. */ }
 			{ can.manage &&
+				panelHidden &&
 				( creating ? (
 					<div className="imd-header-action is-editing">
 						<NameInput
@@ -383,6 +399,7 @@ export default function ContentHeader( { view } ) {
 	const showTiles = !! folder && prefs.tiles;
 	const tiles = showTiles ? getChildren( folder.id ) : [];
 	const hiddenFiles = folder && ! nested ? folder.total - folder.count : 0;
+	const isEmpty = folder && ! folder.total;
 	// Experiment: header buttons in the library grid only (see HeaderActions).
 	const withActions = view.kind === 'grid' && !! folder;
 
@@ -469,9 +486,24 @@ export default function ContentHeader( { view } ) {
 						folder={ folder }
 						nested={ nested }
 						tiles={ prefs.tiles }
+						panelHidden={ panelHidden }
 					/>
 				) }
 			</div>
+
+			{ isEmpty && can.organize && (
+				<p className="imd-empty-folder">
+					{ view.kind === 'list'
+						? __(
+								'This folder is empty. Open “All files” and drag files onto the folder.',
+								'isudev-media-directory'
+						  )
+						: __(
+								'This folder is empty. Drop files from your computer here, or open “All files” and drag files onto the folder.',
+								'isudev-media-directory'
+						  ) }
+				</p>
+			) }
 
 			{ hiddenFiles > 0 && (
 				<div className="imd-hidden-files">

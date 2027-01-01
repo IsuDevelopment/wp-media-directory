@@ -61,6 +61,7 @@ let state = {
 	notices: [],
 	busy: false,
 	deleting: null,
+	moving: null,
 };
 
 const listeners = new Set();
@@ -336,6 +337,15 @@ export function reveal( id ) {
  */
 export function requestDelete( id ) {
 	setState( { deleting: id } );
+}
+
+/**
+ * Open the "Move to folder" dialog.
+ *
+ * @param {Object|null} moving { ids, from, onDone? } for files, { folder } for a folder, null to close.
+ */
+export function requestMove( moving ) {
+	setState( { moving } );
 }
 
 let noticeId = 0;

@@ -565,6 +565,7 @@ function render_source( Import\Source $source, array $preview ): void {
 			<?php submit_button( __( 'Import folders', 'isudev-media-directory' ), 'primary', 'submit', false ); ?>
 		</form>
 
+		<?php if ( $preview['imported'] ) : // Offered only once there is a copy. ?>
 		<hr />
 
 		<form method="post" action="<?php echo esc_url( $action ); ?>">
@@ -615,6 +616,7 @@ function render_source( Import\Source $source, array $preview ): void {
 				?>
 			<?php endif; ?>
 		</form>
+		<?php endif; ?>
 	<?php panel_close(); ?>
 	<?php
 }

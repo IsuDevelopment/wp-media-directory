@@ -12,20 +12,24 @@ Simple folders for the WordPress Media Library — built to replace HappyFiles P
 - Drag files (or a whole selection) onto a folder, a tile or the breadcrumb.
   Hold ⌥ Option / Alt to keep them in their current folder as well. Drop them
   on “Not in a folder” to take them out of every folder.
+- **Move without dragging**: Bulk select → “Move to folder” in the grid, Bulk
+  actions → “Move to folder” in the list, “Move” next to the folder in a file's
+  details, or “Move to…” in a folder's menu. Works on a phone too.
+- The list view has a **Folder** column.
 - Shift / Cmd-click in the grid selects ranges without pressing "Bulk select".
 - Undo everything with ⌘Z / Ctrl+Z or the Undo button in the notice.
 - Uploads go into the open folder, even if you click another folder mid-upload.
   On Media → Add Media File pick the folder in “Upload to folder” (it starts
   at the folder you used last). Files dropped straight onto a block in the
   editor land in “Not in a folder”.
-- Right-click a folder for New subfolder / Rename / Change color / Download /
+- Right-click a folder for New subfolder / Rename / Move to… / Change color / Download /
   Delete. Download gives a ZIP of the folder (original files, subfolders
   included) named after it; it needs the PHP zip extension.
   Colors come from a preset palette or any custom color. Deleting a folder
   asks what to do with its files: move them up, move them to another folder, or
   delete them.
 - Permissions per role: who can see, organize, create and delete folders.
-- Import from HappyFiles, FileBird, Real Media Library, Folders, Enhanced Media
+- Import from HappyFiles, FileBird, Real Media Library, CatFolders, Folders, Enhanced Media
   Library, WP Media Folder and Wicked Folders.
 - **Remembers where you were.** The last open folder, the "Show files from
   subfolders" switch and which branches of the tree are open are remembered,
@@ -61,13 +65,13 @@ Only administrators (`manage_options`) can open this page.
   can grant or deny the capabilities `imd_view_folders`, `imd_organize_files`,
   `imd_manage_folders`, `imd_delete_folders` to single users.
 - **Import** — copy folders and file assignments from HappyFiles, FileBird,
-  Real Media Library, Folders (Premio), Enhanced Media Library, WP Media Folder
+  Real Media Library, CatFolders, Folders (Premio), Enhanced Media Library, WP Media Folder
   or Wicked Folders. Works with that plugin deactivated and never changes its
   data. Choose *Merge with my folders* (same name in the same place = one
   folder) or *Put everything in a new folder*. HappyFiles and FileBird folder
   colors come along. From HappyFiles you can also copy
   folder access per role. Imports can be repeated; they only add what is
-  missing. Afterwards, with the other plugin deactivated, you can delete its
+  missing. After an import, with the other plugin deactivated, you can delete its
   folder data. While such a plugin is active, a notice offers to import and
   deactivate it.
 
@@ -87,7 +91,8 @@ wp media-directory permissions                   # the role matrix
 Download `isudev-media-directory-<version>.zip` from the
 [releases](https://github.com/IsuDevelopment/wp-media-directory-releases/releases)
 and upload it in Plugins → Add New. Installs from the zip update themselves from
-new releases like any other plugin. Composer installs (`type: vcs` on a tag of
+new releases like any other plugin; a release without that zip attached is
+skipped. Composer installs (`type: vcs` on a tag of
 this private repository) are updated through Composer. Once the plugin is on
 wordpress.org, installs from there update through wordpress.org.
 

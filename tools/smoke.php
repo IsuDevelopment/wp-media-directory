@@ -11,9 +11,11 @@
 
 // No strict_types: wp eval-file evals this file, where declare() is not allowed.
 
+use IsuDevMediaDirectory\Admin;
 use IsuDevMediaDirectory\Download;
 use IsuDevMediaDirectory\Folders;
 use IsuDevMediaDirectory\Import;
+use IsuDevMediaDirectory\Updater;
 use IsuDevMediaDirectory\Permissions;
 
 defined( 'ABSPATH' ) || exit;
@@ -395,7 +397,7 @@ try {
 	$imd_charset = $wpdb->get_charset_collate();
 	$wpdb->query( "CREATE TABLE {$wpdb->prefix}imd_smoke_folders (id INT, name VARCHAR(50), parent INT) {$imd_charset}" );
 	$wpdb->query( "CREATE TABLE {$wpdb->prefix}imd_smoke_items (folder_id INT, attachment_id BIGINT) {$imd_charset}" );
-	$wpdb->query( "INSERT INTO {$wpdb->prefix}imd_smoke_folders VALUES (5, 'Smoke T1', -1), (6, 'Smoke T2', 5)" );
+	$wpdb->query( "INSERT INTO {$wpdb->prefix}imd_smoke_folders VALUES (5, 'Smoke T1 &amp; co', -1), (6, 'Smoke T2', 5)" );
 	$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->prefix}imd_smoke_items VALUES (6, %d), (6, %d)", $imd_f2, $imd_f3 ) );
 
 	update_option( 'imd_smoke_colors', array( 6 => '#D6559B' ), false );
@@ -405,6 +407,8 @@ try {
 	$imd_map = Import\imported_map( $imd_tab_source );
 	$imd_is( 'table import brings the folder color', Folders\all()[ $imd_map['6'] ]['color'] ?? '', '#d6559b' );
 	$imd_is( 'separate root holds the tree', Folders\all()[ $imd_map['5'] ]['parent'], $imd_map['root'] );
+
+	$imd_is( 'encoded folder names are decoded', Folders\all()[ $imd_map['5'] ?? 0 ]['name'] ?? '', 'Smoke T1 & co' );
 
 	Import\cleanup( $imd_tab_source );
 	$imd_is( 'table cleanup drops tables', Import\preview( $imd_tab_source )['folders'], 0 );
@@ -437,8 +441,25 @@ $_POST['imd_folder'] = (string) $imd_sub; // phpcs:ignore WordPress.Security.Non
 $imd_upload          = wp_insert_attachment( array( 'post_title' => 'Smoke upload' ) );
 unset( $_POST['imd_folder'] );
 $imd_is( 'upload lands in the posted folder', Folders\of( array( $imd_upload ) )[ $imd_upload ], array( $imd_sub ) );
+
+// The "Folder" column sits after the file name and links to the folder.
+$imd_is( 'folder column follows the name', array_keys( Admin\add_folder_column( array_fill_keys( array( 'cb', 'title', 'author' ), '' ) ) ), array( 'cb', 'title', Admin\COLUMN, 'author' ) );
+ob_start();
+Admin\folder_column( Admin\COLUMN, $imd_upload );
+$imd_column = (string) ob_get_clean();
+$imd_is( 'folder column links to the folder', false !== strpos( $imd_column, 'imd_folder=' . $imd_sub ) && false !== strpos( $imd_column, '>Smoke orphan</a>' ), true );
 wp_delete_attachment( $imd_upload, true );
 Folders\delete( $imd_sub );
+
+// Updates come from releases only: any other way ends in GitHub's source archive.
+if ( function_exists( 'IsuDevMediaDirectory\Updater\only_releases' ) ) {
+	$imd_is(
+		'updater ignores tags and branches',
+		array_keys( Updater\only_releases( array_fill_keys( array( 'latest_release', 'latest_tag', 'branch' ), '__return_null' ) ) ),
+		array( 'latest_release' )
+	);
+	$imd_is( 'updater takes only the built zip', array( preg_match( Updater\ASSET_PATTERN, 'isudev-media-directory-1.2.3.zip' ), preg_match( Updater\ASSET_PATTERN, 'notes.zip' ) ), array( 1, 0 ) );
+}
 
 if ( $imd_failed ) {
 	WP_CLI::error( sprintf( "%d passed, %d failed:\n  %s", $imd_passed, count( $imd_failed ), implode( "\n  ", $imd_failed ) ) );
